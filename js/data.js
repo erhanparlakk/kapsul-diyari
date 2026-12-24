@@ -74,7 +74,7 @@ const KN={f:'Fiziksel',p:'Psikolojik',d:'Durum'};
 const COVER={ates:['elektrik','toprak'],su:['buz','psisik'],toprak:['su','zehir'],elektrik:['psisik','buz'],hayalet:['zehir','elektrik'],zehir:['toprak','hayalet'],ucus:['toprak','su'],buz:['psisik','ucus'],psisik:['ates','ucus'],dovus:['toprak','ucus'],kaya:['toprak','dovus'],bocek:['ucus','zehir']};
 const STN=['Can puanı','Fiziksel saldırı','Fiziksel defans','Psikolojik saldırı','Psikolojik defans','Hız'];
 
-// ---------- 300 aile: 297 x 3 evrim + 9 kadim = 900 yaratık ----------
+// ---------- 297 aile x 3 evrim + 2 dörtlü soy + 21 kadim = 914 yaratık ----------
 const KOK={
  ates:'Köz Kor Alev Kül Lav Magma Yalaz Çıngı Kıvıl Tütsü Meşale Mangal Ocak Fırın Güneş Kızıl Yangın Duman İs Kömür Barut Fişek Şafak Volkan Tandır',
  su:'Damla Dalga Mercan İnci Yosun Sel Deniz Irmak Dere Pınar Çağlar Köpük Girdap Yağmur Göl Derya Sedef Kumsal Tuz Resif Mavi Çiy Nehir Liman Yelken',
@@ -98,10 +98,10 @@ const DORT=[54,279],DAD=[['Selcik','Selyunus','Selyüzgeç','Selejder'],['Sisçi
 // her ailenin adı, sınıfı ve görünüşü kavram.js'teki tariften gelir
 const aile=(t,b0,k,rar,x)=>{const id=LN.length,n=x.n,h=q=>HAY[x.h[Math.min(q,x.h.length-1)]],b=h(n-1).b;x.t=t;KAVRAM.push(x);LN.push({t,b,rar,root:k,names:x.ad||Array.from({length:n},(_,q)=>{const e=h(q).ek[Math.min(q,2)];return k+(e==='-'?kucult(k):e)}),rol:ROL[b],id,st:n,x,get p(){return paletOf(id,n-1)}})};
 TK.forEach((t,ti)=>{const ks=KOK[t].split(' '),N=ks.length;ks.forEach((k,i)=>{const o=(i*7+ti*4)%N,x=kavramKur(t,i),d=DORT.indexOf(LN.length);x.n=d<0?3:4;if(d>=0)x.ad=DAD[d];aile(t,'',k,o<12?0:o<19?1:o<N-2?2:3,x)})});
-const KADIM='Tanyel ates|Tunay hayalet|Evran toprak|Tulpar ucus|Yada su|Gökbörü elektrik|Şahmaran zehir|Karakoncolos buz|Zümrüdüanka psisik'.split('|').map(x=>x.split(' '));
+const KADIM='Tanyel ates|Tunay hayalet|Evran toprak|Tulpar ucus|Yada su|Gökbörü elektrik|Şahmaran zehir|Karakoncolos buz|Zümrüdüanka psisik|Fenrir buz|Kraken su|Sfenks toprak|Fırtınakuşu elektrik|Orochi zehir|Ketzalkoatl ucus|Baku psisik|Nian dovus|Minotor kaya|Anansi bocek|Kitsune ates|Yelbeğen hayalet'.split('|').map(x=>x.split(' '));
 KADIM.forEach(([n,t],i)=>{const x=kavramKur('kadim',i);x.n=1;x.ad=[n];aile(t,'',n,3,x);LN[LN.length-1].kadim=true});
-const TANYEL=297,TUNAY=298;
-const sidOf=(l,s)=>s===3?900+DORT.indexOf(l):l<297?l*3+s:891+l-297, lineOf=sid=>sid>=900?[DORT[sid-900],3]:sid<891?[Math.floor(sid/3),sid%3]:[297+sid-891,0], NSP=900+DORT.length;
+const TANYEL=297,TUNAY=298,YELB=317;
+const sidOf=(l,s)=>s===3?900+DORT.indexOf(l):l<297?l*3+s:l<306?891+l-297:596+l, lineOf=sid=>sid>=902?[sid-596,0]:sid>=900?[DORT[sid-900],3]:sid<891?[Math.floor(sid/3),sid%3]:[297+sid-891,0], NSP=900+DORT.length+LN.length-306;
 const spName=c=>LN[c.l].names[LN[c.l].kadim?0:c.s];
 const sonAs=l=>LN[l].names.length-1;
 const byType={};TK.forEach(t=>byType[t]=LN.filter(l=>l.t===t&&!l.kadim));
