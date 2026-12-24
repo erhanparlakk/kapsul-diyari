@@ -9,7 +9,7 @@ const F={ // sahne yardımcıları: ileri = oyuncunun baktığı yön
  son(){film.act.forEach(a=>scene.remove(a.g));film.act=[];film.shot=null;film.on=false;tutulma=film.kal?tutulma:0;document.body.classList.remove('film');mode='dunya';save();hud()},
  yer(sag,ileri){const{x,z,r}=F.o;return[x+Math.sin(r)*ileri-Math.cos(r)*sag,z+Math.cos(r)*ileri+Math.sin(r)*sag]},
  kisi(k,sag,ileri,gelis){const[x,z]=F.yer(sag,ileri),g=human(CHAR[k]),a={k,g,x,z,r:Math.atan2(P.x-x,P.z-z),v:0,hedef:null};if(gelis){const[a1,b1]=F.yer(...gelis);a.x=a1;a.z=b1;a.hedef=[x,z]}scene.add(g);film.act.push(a);return a},
- yar(l,sag,ileri,bo=1,y=0){const[x,z]=F.yer(sag,ileri),g=creature(l,LN[l].kadim?0:2),a={k:'y'+l,g,x,z,y,yar:1,bo,r:Math.atan2(P.x-x,P.z-z),v:0,hedef:null};g.scale.multiplyScalar(bo);scene.add(g);film.act.push(a);return a},
+ yar(l,sag,ileri,bo=1,y=0){const[x,z]=F.yer(sag,ileri),g=creature(l,LN[l].kadim?0:sonAs(l)),a={k:'y'+l,g,x,z,y,yar:1,bo,r:Math.atan2(P.x-x,P.z-z),v:0,hedef:null};g.scale.multiplyScalar(bo);scene.add(g);film.act.push(a);return a},
  bul:k=>film.act.find(a=>a.k===k),
  git(k,sag,ileri,hz=4){const a=F.bul(k);a.hedef=F.yer(sag,ileri);a.hz=hz;return sleep(Math.hypot(a.hedef[0]-a.x,a.hedef[1]-a.z)/hz+.1)},
  cek(k,uz=3.1,yk=1.95,yan=.9){const a=k==='sen'?{x:P.x,z:P.z,r:P.r}:F.bul(k);if(!a)return;const h=a.yar?(a.y+a.g.H*a.g.scale.y*.7):1.62*(CHAR[k]?.boyut||1),an=a.r+yan*.55;film.shot={p:new V3(a.x+Math.sin(an)*uz,(a.y||0)+yk,a.z+Math.cos(an)*uz),l:new V3(a.x,h,a.z)}},

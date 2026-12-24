@@ -23,10 +23,10 @@ const eff=(a,d)=>!YENER[a]?1:YENER[a].includes(d)?1.6:YENER[d].includes(a)?.62:a
 
 // ---------- Nadirlik ----------
 const RAR=[
- {n:'Sıradan',c:'#7d8a94',w:70,base:10,cap:.72,gold:1,evo:[16,34],roll:[.16,.38,.31,.15]},
- {n:'Nadir',c:'#1f86dd',w:22,base:12,cap:.48,gold:1.7,evo:[18,38],roll:[.1,.32,.36,.22]},
- {n:'Destansı',c:'#9a3fd1',w:6.8,base:14,cap:.28,gold:3,evo:[22,44],roll:[.06,.24,.4,.3]},
- {n:'Efsane',c:'#e8920c',w:1.2,base:17,cap:.12,gold:6,evo:[30,55],roll:[.02,.16,.42,.4]}];
+ {n:'Sıradan',c:'#7d8a94',w:70,base:10,cap:.72,gold:1,evo:[16,34,50],roll:[.16,.38,.31,.15]},
+ {n:'Nadir',c:'#1f86dd',w:22,base:12,cap:.48,gold:1.7,evo:[18,38,54],roll:[.1,.32,.36,.22]},
+ {n:'Destansı',c:'#9a3fd1',w:6.8,base:14,cap:.28,gold:3,evo:[22,44,62],roll:[.06,.24,.4,.3]},
+ {n:'Efsane',c:'#e8920c',w:1.2,base:17,cap:.12,gold:6,evo:[30,55,74],roll:[.02,.16,.42,.4]}];
 
 // ---------- Yetenekler ----------
 // k: f fiziksel, p psikolojik, d durum | fx: [etki, şans, değer] ; + kendine, - rakibe
@@ -126,8 +126,11 @@ const KADIM=[
  ['Zümrüdüanka','psisik','bird',{main:'#12a877',dark:'#0b5a56',belly:'#ffe08a',acc:'#f0468f',acc2:'#ffc93c'},{ear:'uzun',horn:'',crown:true,wing:true}]];
 KADIM.forEach(([n,t,b,p])=>{const id=LN.length;LN.push({t,b,rar:3,p:{...p,eye:'#ff5a3c'},v:id*77,ta:KTAS[id][0],ev:[KTAS[id][1]],root:n,names:[n],rol:ROL[b],id,kadim:true})});
 const TANYEL=297,TUNAY=298;
-const sidOf=(l,s)=>l<297?l*3+s:891+l-297, lineOf=sid=>sid<891?[Math.floor(sid/3),sid%3]:[297+sid-891,0], NSP=900;
+const DORT=[54,279],sidOf=(l,s)=>s===3?900+DORT.indexOf(l):l<297?l*3+s:891+l-297, lineOf=sid=>sid>=900?[DORT[sid-900],3]:sid<891?[Math.floor(sid/3),sid%3]:[297+sid-891,0], NSP=900+DORT.length;
 const spName=c=>LN[c.l].names[LN[c.l].kadim?0:c.s];
+// çizimli soylar dört evrimlidir
+for(const[l,...ad]of[[54,'Selcik','Selyunus','Selyüzgeç','Selejder'],[279,'Sisçik','Sisfener','Sispelerin','Sishan']])LN[l].names=ad;
+const sonAs=l=>LN[l].names.length-1;
 const byType={};TK.forEach(t=>byType[t]=LN.filter(l=>l.t===t&&!l.kadim));
 const STARTERS=['ates','su','toprak','elektrik','ucus','buz','zehir','psisik','hayalet','dovus','kaya','bocek'].map((t,i)=>byType[t].find(l=>l.ta===['kirpi','kopekb','ayi','raptor','baykus','kumiho','frill','ninja','karga','aslan','boga','geyik'][i])||byType[t].find(l=>l.rar===1));
 
@@ -175,11 +178,11 @@ const takiSec=(iyi=1,r=R)=>{const w=k=>IT[k].w<10?IT[k].w*iyi:IT[k].w;let x=r()*
 const PARC=1.12,ALFC=1.25,vr=c=>(c.p?1:0)+(c.a?2:0),carp=c=>(c.p?PARC:1)*(c.a?ALFC:1);
 const buyut=(c,k)=>{const h=c.hp/c.st[0];c.st=c.st.map(v=>Math.round(v*k));c.hp=Math.round(c.st[0]*h)};
 const parilt=c=>{c.p=1;buyut(c,PARC);return c},alfaYap=c=>{c.a=1;buyut(c,ALFC);c.hp=c.st[0];return c};
-const sonEv=c=>LN[c.l].kadim||c.s>=2;
+const sonEv=c=>LN[c.l].kadim||c.s>=sonAs(c.l);
 
 // ---------- Yaratık üretimi ----------
 const roll=(rar,r)=>{let x=r(),a=RAR[rar].roll;for(let i=0;i<4;i++){if((x-=a[i])<0)return i}return 3};
-const stageFor=(l,lv)=>LN[l].kadim?0:lv>=RAR[LN[l].rar].evo[1]?2:lv>=RAR[LN[l].rar].evo[0]?1:0;
+const stageFor=(l,lv)=>{if(LN[l].kadim)return 0;let s=0;const E=RAR[LN[l].rar].evo;while(s<sonAs(l)&&lv>=E[s])s++;return s};
 let UID=1;
 // saldırı havuzu: [seviye, saldırı]
 const NOTR=['hizli','cifte','bilen','odak','kabuk','perde','cevik','kalkan','kukre','toz','dinlen','arin','nisan','muhur'];

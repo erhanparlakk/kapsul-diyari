@@ -2,7 +2,7 @@
 const $=q=>document.querySelector(q),KEY='kapsul-diyari-1';
 const S0=()=>({v:1,t:0,x:CITY[0].x,z:CITY[0].z+9,money:600,team:[],pc:[],items:{kap1:8,can1:4},b:0,seen:{},caught:{},vis:[0],heal:0,tr:{},npc:{},gor:{},ch:0,parca:0,shr:{},champ:0,son:0,ty:0,tu:0,par:{},alf:{},hed:{},bil:{},opt:{ses:1,golge:1,hiz:1,sinema:1,kam:8},uid:1,st:{},tod:.36});
 let S=S0(),mode='baslik',cloud=null;
-function save(now){if(mode==='baslik'||!S.team.length)return;S.t=Date.now();if(typeof P!=='undefined'&&!film.on){S.x=P.x;S.z=P.z}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(save.c);save.c=setTimeout(cloudSave,now?0:6000)}
+function save(now){if(window.GOSTERI||mode==='baslik'||!S.team.length)return;S.t=Date.now();if(typeof P!=='undefined'&&!film.on){S.x=P.x;S.z=P.z}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(save.c);save.c=setTimeout(cloudSave,now?0:6000)}
 async function cloudSave(){if(!cloud||!cloud.ready||cloud.busy||!S.team.length)return;cloud.busy=1;try{await cloud.doc.set({t:S.t,d:JSON.stringify(S)})}catch(e){}cloud.busy=0}
 const fixS=o=>{const d=S0();const s={...d,...o};s.opt={...d.opt,...o.opt};[...s.team,...s.pc].forEach(newSkills);return s};
 // ---------- Küçük resimler ----------
@@ -34,7 +34,7 @@ async function caughtFlow(c){const ilk=!S.caught[sidOf(c.l,c.s)];giveMon(c);ques
  else{S.pc.push(c);const i=await dlg('Çantan dolu',inf+'<p>Altı yaratığın var, bu yüzden bilgisayara yüklendi. Yanındakilerden biriyle değiştirmek ister misin?</p>',['Değiştir','Bilgisayarda kalsın']);if(i===0){const j=await chooseMon('Kim bilgisayara gitsin?',S.team,()=>true);if(j!=null){S.pc[S.pc.length-1]=S.team[j];S.team[j]=c;toast(`${spName(c)} takımına katıldı.`)}}}save();hud()}
 async function learnFlow(c,id){const K=SK[id],i=await dlg('Yeni saldırı',`<p><b>${spName(c)}</b> havuzuna <b>${K.n}</b> eklendi.</p><p>${KN[K.k]}${K.p?`, güç ${K.p+(c.sb[id]||0)}`:''}. ${skText(K)}.</p><p>Hangi kutunun yerine geçsin?</p>`,c.sk.map(s=>`${SK[s].n} <small>${KN[SK[s].k]}${SK[s].p?' · '+(SK[s].p+(c.sb[s]||0)):''}</small>`).concat('Şimdilik havuzda kalsın'),1);if(i<c.sk.length){c.sk[i]=id;toast(`${spName(c)} artık ${K.n} kullanıyor.`);save()}}
 const maxSt=c=>Math.max(...c.st.slice(1),40);
-function monHTML(c,back){const L=LN[c.l],nx=L.kadim||c.s>1?null:RAR[L.rar].evo[c.s],inT=S.team.includes(c),sm=[...S.team,...S.pc].filter(x=>x.l===c.l&&x!==c);
+function monHTML(c,back){const L=LN[c.l],nx=sonEv(c)?null:RAR[L.rar].evo[c.s],inT=S.team.includes(c),sm=[...S.team,...S.pc].filter(x=>x.l===c.l&&x!==c);
  return `<div class="mon" style="--t:${T[L.t].c}">${th(c.l,c.s,'big',vr(c))}<div><h2>${spName(c)}</h2><p>${tyT(L.t)} ${raT(L.rar)} ${vaT(c)}</p><p>Seviye ${c.lv}${c.lv<100?` · ${c.xp}/${xpNeed(c.lv)} tecrübe`:''}</p><p>${L.kadim?'Kadim yaratık, evrim geçirmez.':nx?`${nx}. seviyede ${L.names[c.s+1]} olur.`:'Evrimini tamamladı.'}</p></div></div><p class="ip ozl"><b>${OZ[L.oz][0]}:</b> ${OZ[L.oz][1]}</p>
  <div class="tks">${[['tk','Takı yuvası'],['gt','Güç nişanı yuvası']].map(([q,n])=>`<button data-a="tak" data-v="${q}">${c[q]?icn(c[q]):'<i class="bosy">+</i>'}<span><b>${c[q]?IT[c[q]].n:n}</b><small>${c[q]?IT[c[q]].d:'Boş. Takmak için dokun.'}</small></span></button>`).join('')}</div>
  <div class="stt">${c.st.map((v,i)=>`<div><span>${STN[i]}</span><b>${i?v:c.hp+'/'+v}</b><i><u style="width:${i?Math.min(100,v/maxSt(c)*100):c.hp/v*100}%"></u></i></div>`).join('')}</div>
