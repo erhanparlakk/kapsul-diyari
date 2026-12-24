@@ -31,6 +31,6 @@ const MEYV=Object.keys(IT).filter(k=>IT[k].mey);
 Object.assign(IT,{cay:{n:'Huy çayı',d:'Bir yaratığın huyunu senin seçtiğin huya çevirir. Kule dükkânında bulunur.',f:0,cay:1,c:'#7fae4a',r:99}});
 const bereket=(k,v)=>S.yem&&S.yem[k]>Date.now()?v:1;
 // ---------- Aile araştırması: tanıdıkça o ailenin parıltılı ihtimali artar ----------
-const ARS=[3,8,15,25,40],arasSv=l=>ARS.filter(x=>(S.aras[l]||0)>=x).length,arasK=l=>1+arasSv(l)*.4;
+const ARS=[3,8,15,25,40],arasSv=l=>ARS.filter(x=>(S.aras[l]||0)>=x).length,arasK=l=>(1+arasSv(l)*.4)*zinK(l);
 function arasEkle(l,n){const o=arasSv(l);S.aras[l]=(S.aras[l]||0)+n;const y=arasSv(l);if(y>o)toast(`${LN[l].root} ailesi araştırması ${y}. düzeye çıktı. Parıltılı çıkma ihtimali %${y*40} arttı.`,4200)}
 const azYap=e=>{e.az=1;e.st=e.st.map((x,i)=>Math.round(x*(i?1.1:1.35)));e.hp=e.st[0];return e};
