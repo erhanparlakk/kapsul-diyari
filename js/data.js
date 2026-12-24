@@ -68,7 +68,7 @@ for(const t of TK){const d=skDef[t],s=(x,o)=>SK[t+'_'+x]={t,...o};
 const DUR={yanik:'Yanık',zehir:'Zehirli',uyku:'Uykuda',felc:'Felçli',donma:'Donmuş'};
 const ST2={fs:'fiziksel saldırı',fd:'fiziksel defans',ps:'psikolojik saldırı',pd:'psikolojik defans',hz:'hız',is:'isabet',kc:'kaçınma'};
 const fxText=([f,ch,v])=>{const y=ch<1?`%${Math.round(ch*100)} şansla `:'';if(f.endsWith('+'))return `${y}kendi ${ST2[f.slice(0,2)]} +${v}`;if(f.endsWith('-'))return `${y}rakibin ${ST2[f.slice(0,2)]} -${v}`;
- return y+{yanik:'yakar (her tur can kaybı, fiziksel saldırı düşer)',zehir:'zehirler (dövüş boyunca artan can kaybı)',uyku:'uyutur (1-3 tur)',felc:'felç eder (yavaşlar, bazen kıpırdayamaz)',donma:'dondurur (1-2 tur)',sersem:'sersemletir (kendine vurabilir)',sifa:`canının %${Math.round(v*100)} kadarını yeniler`,kalkan:'bu tur gelen saldırıyı durdurur',arin:'kötü etkileri siler',kritik:'sonraki vuruş kesin kritik',muhur:'rakip 3 tur durum saldırısı kullanamaz',diken:`4 tur vuranın hasarını %${Math.round(v*100)} geri yansıtır`,tohum:'her tur rakipten can emer',lanet:'her tur canının %10 kadarını götürür'}[f]};
+ return y+{yanik:'yakar (her tur can kaybı, fiziksel saldırı düşer)',zehir:'zehirler (dövüş boyunca artan can kaybı)',uyku:'uyutur (1-3 tur)',felc:'felç eder (yavaşlar, bazen kıpırdayamaz)',donma:'dondurur (1-2 tur)',sersem:'sersemletir (kendine vurabilir)',sifa:`canının %${Math.round(v*100)} kadarını yeniler`,kalkan:'bu tur gelen saldırıyı durdurur',arin:'kötü etkileri siler',kritik:'sonraki vuruş kesin kritik',muhur:'rakip 3 tur durum saldırısı kullanamaz',diken:`4 tur vuranın hasarını %${Math.round(v*100)} geri yansıtır`,hava:`beş tur boyunca havayı değiştirir: ${v&&HAVA[v]?HAVA[v].n.toLocaleLowerCase('tr'):''}`,tohum:'her tur rakipten can emer',lanet:'her tur canının %10 kadarını götürür'}[f]};
 const skText=k=>{const o=[];if(k.multi)o.push(`${k.multi[0]}-${k.multi[1]} kez vurur`);if(k.once===1)o.push('hep önce vurur');if(k.drain)o.push(`hasarın %${k.drain*100} kadarını can olarak alır`);if(k.recoil)o.push(`hasarın %${k.recoil*100} kadarı geri teper`);if(k.uyku)o.push('uyuyana 1,6 kat vurur');(k.fx||[]).forEach(f=>o.push(fxText(f)));return o.join(', ')||(k.k==='f'?'Fiziksel vuruş':'Psikolojik vuruş')};
 const KN={f:'Fiziksel',p:'Psikolojik',d:'Durum'};
 const COVER={ates:['elektrik','toprak'],su:['buz','psisik'],toprak:['su','zehir'],elektrik:['psisik','buz'],hayalet:['zehir','elektrik'],zehir:['toprak','hayalet'],ucus:['toprak','su'],buz:['psisik','ucus'],psisik:['ates','ucus'],dovus:['toprak','ucus'],kaya:['toprak','dovus'],bocek:['ucus','zehir']};
@@ -102,7 +102,7 @@ const KADIM='Tanyel ates|Tunay hayalet|Evran toprak|Tulpar ucus|Yada su|Gökbör
 KADIM.forEach(([n,t],i)=>{const x=kavramKur('kadim',i);x.n=1;x.ad=[n];aile(t,'',n,3,x);LN[LN.length-1].kadim=true});
 const TANYEL=297,TUNAY=298,FENR=306,KRAK=307,SFEN=308,FIRT=309,OROC=310,KETZ=311,BAKU=312,NIAN=313,MINO=314,ANAN=315,KITS=316,YELB=317;
 const sidOf=(l,s)=>s===3?900+DORT.indexOf(l):l<297?l*3+s:l<306?891+l-297:596+l, lineOf=sid=>sid>=902?[sid-596,0]:sid>=900?[DORT[sid-900],3]:sid<891?[Math.floor(sid/3),sid%3]:[297+sid-891,0], NSP=900+DORT.length+LN.length-306;
-const spName=c=>LN[c.l].names[LN[c.l].kadim?0:c.s];
+const spName=c=>c.ad||turAd(c),turAd=c=>LN[c.l].names[LN[c.l].kadim?0:c.s];
 const sonAs=l=>LN[l].names.length-1;
 const byType={};TK.forEach(t=>byType[t]=LN.filter(l=>l.t===t&&!l.kadim));
 const STARTERS=[120,54,2,150,74,230,175,247,279,213,134,40].map(i=>LN[i]);
@@ -163,8 +163,8 @@ const HAVUZ={};
 function pool(l){if(HAVUZ[l])return HAVUZ[l];const L=LN[l],t=L.t,r=rngOf(l*17+3);r();r();
  const f=L.rol.includes(1)&&!L.rol.includes(3),w=f?'a':'b',o=f?'b':'a',s=f?'d':'e',s2=f?'e':'d',[c1,c2]=COVER[t];
  const own=['bilen','odak'],n=NOTR.filter(x=>x!==own[f?1:0]).sort(()=>r()-.5);const boost=own[f?0:1];const nn=n.filter(x=>x!==boost);
- return HAVUZ[l]=[[1,'tos'],[1,t+'_'+w],[3,nn[0]],[5,t+'_f'],[7,t+'_'+o],[9,t+'_c'],[12,boost],[15,t+'_i'],[19,t+'_'+s],[23,nn[1]],[26,t+'_g'],[29,c1+'_'+w],[33,t+'_h'],[37,nn[2]],[41,c2+'_'+(f?'i':'h')],[45,t+'_'+s2],[50,t+'_j'],[56,c1+'_'+s],[63,nn[3]],[70,c2+'_'+s],[78,c1+'_f'],[86,c1+'_j']]}
-const unlocked=c=>pool(c.l).filter(p=>p[0]<=c.lv).map(p=>p[1]);
+ return HAVUZ[l]=[[1,'tos'],[1,t+'_'+w],[3,nn[0]],[5,t+'_f'],[7,t+'_'+o],[9,t+'_c'],[12,boost],[15,t+'_i'],[19,t+'_'+s],[23,nn[1]],[26,t+'_g'],[29,c1+'_'+w],[33,t+'_h'],[34,t+'_k'],[37,nn[2]],[41,c2+'_'+(f?'i':'h')],[45,t+'_'+s2],[50,t+'_j'],[56,c1+'_'+s],[63,nn[3]],[70,c2+'_'+s],[78,c1+'_f'],[86,c1+'_j']]}
+const unlocked=c=>[...pool(c.l).filter(p=>p[0]<=c.lv).map(p=>p[1]),...(c.ek||[])];
 function bestSix(c){const u=unlocked(c),v=id=>{const k=SK[id];if(!k.p)return 0;return k.p*(k.multi?3:1)*(k.t===LN[c.l].t?1.2:1)*(k.k==='f'?c.st[1]:c.st[3])*k.a/(1+k.cd*.25)};
  const at=u.filter(i=>SK[i].p).sort((a,b)=>v(b)-v(a)),du=u.filter(i=>!SK[i].p).reverse();
  const o=[],ty={};for(const i of at){if(o.length>=4)break;if((ty[SK[i].t]||0)<2){o.push(i);ty[SK[i].t]=(ty[SK[i].t]||0)+1}}
@@ -179,7 +179,7 @@ function make(l,lv,r=R){const L=LN[l],B=RAR[L.rar].base+(L.kadim?3:0);
  const c={u:0,l,s:0,lv:1,xp:0,hp:0,st:[34+B,0,0,0,0,0],sk:[],sb:{}};
  for(let i=1;i<6;i++)c.st[i]=B+ri(-1,2,r)+(L.rol.includes(i)?3:0);if(L.rol.includes(0))c.st[0]+=8;
  newSkills(c);while(c.lv<lv){c.lv++;growOne(c,r);newSkills(c);const s=stageFor(l,c.lv);if(s>c.s){c.s=s;evoBonus(c)}}
- c.sk=bestSix(c);c.hp=c.st[0];return c}
+ c.sk=bestSix(c);c.hp=c.st[0];return derinle(c,r===R?R:rngOf(l*131+lv*17+7))}
 const xpNeed=l=>15+l*12, xpGain=(e,lv,tr)=>Math.round((8+e.lv*4)*(tr===true?1.5:tr||1)*(1+LN[e.l].rar*.15)*clamp(1+(e.lv-lv)*.13,.12,2.6));
 function addXp(c,x){const ev=[];if(c.lv>=100)return ev;c.xp+=x;
  while(c.lv<100&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;const g=growOne(c);if(c.hp>0)c.hp+=g.g[0];const n=newSkills(c);ev.push({lv:c.lv,g:g.g,sg:g.sg,n})}
