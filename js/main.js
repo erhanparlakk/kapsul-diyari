@@ -2,13 +2,31 @@
 const ren=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const wfx=new FX(scene);function setShadow(){sun.castShadow=bS.castShadow=!!S.opt.golge;scene.traverse(o=>o.material&&(o.material.needsUpdate=true))}
 let pr=Math.min(devicePixelRatio||1,1.75);function resize(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(pr);ren.setSize(w,h,false);for(const c of[cam,bcam]){c.aspect=w/h;c.fov=c===cam?(w<h?66:55):42;c.updateProjectionMatrix()}}addEventListener('resize',resize);
+// Dokunuş tuşa ulaşıp da tarayıcı tıklamayı yutarsa (çubuk ya da çevirme sonrası oluyor) tıklamayı biz tamamlarız
+{let b=null,kz=-1e9,yap=null;const TUS='button,[data-a],[data-i],[data-k],[data-b],[data-m]';
+ for(const q of['#joy','#c'])$(q).addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ addEventListener('scroll',()=>kz=performance.now(),true);
+ addEventListener('pointerdown',e=>{b=null;const h=e.pointerType==='touch'&&e.isPrimary&&e.target.closest?.(TUS);if(h&&performance.now()-kz>250)b={h,t:e.target,id:e.pointerId,x:e.clientX,y:e.clientY,z:performance.now()}},true);
+ addEventListener('pointercancel',()=>b=null,true);
+ addEventListener('pointerup',e=>{const q=b;b=null;if(!q||e.pointerId!==q.id||performance.now()-q.z>300||Math.hypot(e.clientX-q.x,e.clientY-q.y)>12)return;q.s=setTimeout(()=>{if(bek!==q)return;bek=null;if(!q.t.isConnected||q.h.disabled||performance.now()-kz<250)return;yap={h:q.h,z:performance.now()};q.t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:q.x,clientY:q.y}))},140);bek=q},true);let bek=null;
+ addEventListener('click',e=>{if(!e.isTrusted)return;if(bek){clearTimeout(bek.s);bek=null}if(yap&&performance.now()-yap.z<600&&yap.h.contains(e.target)){yap=null;e.stopImmediatePropagation();e.preventDefault()}},true)}
+// Ekran çevrilince telefon tarayıcısı sayfayı kaymış ya da yakınlaşmış bırakabiliyor; o zaman tuşlar göründükleri yerde basılmaz.
+// Çevirme bitene dek birkaç kez: takılı dokunuşları bırak, kaymayı ve yakınlaşmayı sıfırla, tuş katmanını yeniden yerleştir.
+{let yan=innerWidth>innerHeight,sira=[];const M=document.querySelector('meta[name=viewport]'),M0=M.content,yaziyor=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''),
+ sifir=()=>{scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=document.body.scrollLeft=0},
+ toparla=()=>{resize();if(yaziyor())return;const k=[...document.querySelectorAll('#sheet *,#dlg *,#bp,#bp *')].filter(e=>e.scrollTop||e.scrollLeft).map(e=>[e,e.scrollTop,e.scrollLeft]),b=document.body;b.style.display='none';void b.offsetHeight;b.style.display='';sifir();for(const[e,t,l]of k){e.scrollTop=t;e.scrollLeft=l}},
+ cevir=()=>{yan=innerWidth>innerHeight;film.joy?.();film.pm?.();for(const k in K)K[k]=0;dispatchEvent(new Event('pointercancel'));M.content=M0+',minimum-scale=1';sira.forEach(clearTimeout);sira=[60,350,900].map(ms=>setTimeout(()=>{toparla();if(ms===900)M.content=M0},ms))};
+ addEventListener('orientationchange',cevir);addEventListener('resize',()=>{if(innerWidth>innerHeight!==yan&&!yaziyor())cevir()});
+ // sayfa hiçbir zaman kaymamalı: kaydıysa hemen geri al
+ addEventListener('scroll',()=>{if((scrollY||scrollX)&&!yaziyor())sifir()},{passive:true});
+ addEventListener('pageshow',()=>setTimeout(resize,60));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&innerWidth>innerHeight!==yan)cevir()})}
 const P={x:0,z:0,y:0,r:0,v:0,g:null},CM={yaw:Math.PI,pit:.36,d:8,z:8},ZMIN=2.4,ZMAX=44;
 // ---------- girişler ----------
 const J={x:0,y:0,id:null},K={},DR={id:null};
 {const j=$('#joy'),n=$('#nub');const mv=e=>{const r=j.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),m=r.width*.36,q=Math.min(1,l/m);J.x=l?dx/l*q:0;J.y=l?dy/l*q:0;n.style.transform=`translate(${J.x*m}px,${J.y*m}px)`};const bit=()=>{J.id=null;J.x=J.y=0;n.style.transform=''};film.joy=bit;
  j.addEventListener('pointerdown',e=>{J.id=e.pointerId;try{j.setPointerCapture(e.pointerId)}catch(_){}mv(e);e.preventDefault()});j.addEventListener('pointermove',e=>{if(e.pointerId===J.id)mv(e)});j.addEventListener('pointerup',bit);j.addEventListener('pointercancel',bit);
  // tek parmak: döndür, iki parmak: yakınlaştır
- const c=$('#c'),PM=new Map();let ar=0,oy=0;const ara=()=>{const[a,b]=[...PM.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ const c=$('#c'),PM=new Map();film.pm=()=>PM.clear();let ar=0,oy=0;const ara=()=>{const[a,b]=[...PM.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
  c.addEventListener('pointerdown',e=>{PM.set(e.pointerId,{x:e.clientX,y:e.clientY});oy=PM.size===1?0:99;if(PM.size===2)ar=ara();try{c.setPointerCapture(e.pointerId)}catch(_){}});
  c.addEventListener('pointermove',e=>{const p=PM.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;oy+=Math.abs(dx)+Math.abs(dy);if(PM.size===2){const y=ara();if(ar>10)yakin(ar/y);ar=y;return}if(mode==='savas'){BZ.y=clamp(BZ.y-dx*.005,-1.25,1.25);BZ.p=clamp(BZ.p+dy*.004,-.75,1.2)}else{CM.yaw-=dx*.0065;CM.pit=clamp(CM.pit+dy*.004,.06,1.35);DR.t=2.5}});
  const u=e=>{if(PM.delete(e.pointerId)&&mode==='savas'&&oy<10)TMR.forEach(t=>t.t*=.35)};c.addEventListener('pointerup',u);c.addEventListener('pointercancel',u);c.addEventListener('wheel',e=>yakin(Math.exp(e.deltaY*.0012)),{passive:true});

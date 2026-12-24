@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:light;--ink:#12343b;--pap:#fffdf7;--sar:#ffc93c;--kir:#e8503a;--tel:#1f7a74;--al:env(safe-area-inset-bottom,0px);--us:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:#7cc4ee;color:var(--ink);font:500 16px/1.4 "Baloo 2","Trebuchet MS",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}body{position:fixed;inset:0;width:100%}html,body{height:100%;margin:0;overflow:hidden;background:#7cc4ee;color:var(--ink);font:500 16px/1.4 "Baloo 2","Trebuchet MS",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 button,select{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;background:#e6f0ee;padding:6px 14px}button:focus-visible,select:focus-visible{outline:3px solid var(--sar);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
 h1,h2,h3,p{margin:0}h3{font-size:18px;margin:16px 0 8px}small{font-size:13px;opacity:.8}canvas{display:block}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
@@ -106,6 +106,8 @@ body.evde #bin,body.evde #uc,body.evde #hdf,body.evde #rdr{display:none!importan
 .oks{width:100%;display:flex;flex-wrap:wrap;gap:5px}.oks i{font-style:normal;font-size:14px;font-weight:700;border-radius:8px;padding:1px 9px;background:#e3e8e7;color:#44545a}.oks .yu{background:#c9f0d3;color:#0d6b2c}.oks .as{background:#fbd3cf;color:#a81d12}.oks b{font-size:20px;line-height:1;vertical-align:-1px}.mc:has(.oks){position:relative}.oks.tek{position:absolute;right:8px;top:8px;width:auto}.oks.tek i{font-size:15px;padding:2px 10px}.mc:has(.oks.tek) .mi>b{padding-right:104px;overflow-wrap:anywhere}
 [data-tut],[data-tut] img{-webkit-touch-callout:none}.tutg{position:fixed!important;z-index:40;pointer-events:none;margin:0;box-shadow:0 12px 28px rgba(11,26,30,.4);opacity:.95}.tuts{opacity:.35}.tuth,.tutc{outline:3px solid var(--sar);outline-offset:-1px;background:#fff3cf!important}.bosy2{justify-content:center;min-height:56px;border:2px dashed #9fc3c0;background:none;border-radius:14px;color:#55706f;font-weight:700}
 
+/* yan ekran: üst tuşlar yan yana, yakınlaştırma sağ altta; hiçbiri ötekinin üstüne binmez, çentikten uzak durur */
+@media(max-height:560px) and (orientation:landscape){#ust{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px))}#sag{display:flex}#joy{left:calc(20px + env(safe-area-inset-left,0px));bottom:calc(var(--al) + 16px)}#act{right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(var(--al) + 18px)}#zm{flex-direction:row;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(var(--al) + 104px)}#toasts{top:calc(var(--us) + 78px)}}
 </style></head><body>
 <div id="yuk">Diyar uyanıyor…</div>
 <canvas id="c" aria-label="Oyun alanı"></canvas>
