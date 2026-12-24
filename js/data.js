@@ -88,51 +88,24 @@ const KOK={
  kaya:'Kaya Çakıl Kireç Mermer Granit Taş Moloz Kalker Bazalt Cevher Maden Demir Bakır Çelik Oniks Kuvars Akik Yakut Safir Zümrüt Sütun Menhir Lüle Sarp',
  dovus:'Cenk Akın Savaş Güreş Tekme Kılıç Mızrak Gürz Topuz Balta Zafer Yiğit Alp Çevik Hamle Talim Kuşak Meydan Sancak Efe Zeybek Kama Hançer Atak',
  bocek:'Vız Kanca Petek Polen Nektar Yaprak Kovan Larva Tırtıl Güve Kırk Çiçek Filiz Bal Mum İpek Ağ Kozalak Cırcır Uğur Sap Dal Tohum Çekir'};
-// tasarımlar tasarim.js dosyasında
-const BODY=['quad','biped','bird','blob','insect','golem','serpent','spirit','turtle','crab','fish'];
-const AGIR={bocek:'insect insect spirit insect blob insect bird insect crab insect serpent',kaya:'golem turtle quad golem crab golem serpent quad golem blob biped',dovus:'biped quad golem biped bird biped crab biped insect golem quad',ucus:'bird quad bird insect bird spirit bird serpent bird biped fish',su:'fish turtle biped crab fish serpent bird fish blob quad turtle',hayalet:'spirit quad spirit bird biped spirit serpent spirit blob fish spirit'};
-const EK={ // '-' küçültme eki
- quad:[['-','pati','pars'],['-','toynak','boğa'],['-','yele','aslan']],
- biped:[['-','pençe','ayı'],['can','kol','pehlivan'],['-','zıpır','dev']],
- bird:[['-','kanat','kartal'],['tüy','gaga','şahin'],['-','kuş','anka']],
- blob:[['-','göz','şah'],['top','küre','gülle'],['-','pelte','ağa']],
- insect:[['böcek','çene','hanı'],['-','kelebek','sultan'],['kurtçuk','koza','arı']],
- golem:[['can','bilek','titan'],['-','zırh','kale'],['-','yumruk','kaan']],
- serpent:[['-','yılan','ejder'],['can','pul','evran'],['-','kuyruk','ejderha']],
- spirit:[['-','peri','hayal'],['cin','pelerin','bey'],['-','tül','melike']],
- turtle:[['-','kabuk','ada'],['can','sırt','tosbağa'],['-','kalkan','hisar']],
- crab:[['-','kıskaç','yengeç'],['can','makas','reis'],['-','kol','amiral']],
- dragon:[['-','diş','ejder'],['can','pençe','ejderha'],['-','diken','evran']],
- fish:[['-','yüzgeç','balina'],['can','balık','vatoz'],['-','solungaç','orka']]};
 const kucult=w=>{const v=[...w.toLocaleLowerCase('tr')].filter(c=>'aâeıioöuü'.includes(c)).pop();const u={a:'ı','â':'ı','ı':'ı',e:'i',i:'i',o:'u',u:'u','ö':'ü','ü':'ü'}[v];
  return('fstkçşhp'.includes(w.slice(-1).toLocaleLowerCase('tr'))?'ç':'c')+u+'k'};
 const ROL={quad:[5,1],biped:[1,0],bird:[5,3],blob:[0,4],insect:[5,1],golem:[2,1],serpent:[3,1],spirit:[3,4],turtle:[2,4],crab:[1,2],fish:[0,3],dragon:[3,1]};
 const hsl=(h,s,l)=>{h=((h%360)+360)%360/360;s=clamp(s,0,1);l=clamp(l,0,1);const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return'#'+[f(h+1/3),f(h),f(h-1/3)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
 const LN=[];
-TK.forEach((t,ti)=>{const ks=KOK[t].split(' '),N=ks.length,gr=DAG[t].split('|').map(x=>x.split(' ')),say=[0,0,0,0];ks.forEach((k,i)=>{
- const r=rngOf(ti*131+i*7+5);for(let q=0;q<4;q++)r();
- const o=(i*7+ti*4)%N,rar=o<12?0:o<19?1:o<N-2?2:3,ta=gr[3-rar][say[rar]++],[ek,b,ev]=TAS[ta];
- const [main,dark,belly,acc,acc2,eye]=PALT[t][(i*2+Math.floor(i/5))%5].split(' ');
- LN.push({t,b,rar,ta,ev:ev.split('|'),p:{main,dark,belly,acc,acc2,eye},v:Math.floor(r()*1e6),root:k,names:ek.map(e=>k+(e==='-'?kucult(k):e)),rol:ROL[b],id:LN.length});})});
-const KADIM=[
- ['Tanyel','ates','quad',{main:'#ffb52e',dark:'#c2481a',belly:'#fff1c4',acc:'#ff5d2e',acc2:'#ffffff'},{ear:'sivri',horn:'uc',mane:true,wing:true,crown:true}],
- ['Tunay','hayalet','serpent',{main:'#3a3f8f',dark:'#1b1c4a',belly:'#c9d4ff',acc:'#8ff0e4',acc2:'#e8ecff'},{ear:'uzun',horn:'antler',wing:true,crown:true}],
- ['Evran','toprak','serpent',{main:'#7c5a34',dark:'#3f2c1a',belly:'#e3c48c',acc:'#6fbf4a',acc2:'#f4e2b8'},{ear:'sivri',horn:'koc',mane:true}],
- ['Tulpar','ucus','quad',{main:'#f5f7fb',dark:'#8fa6c8',belly:'#ffffff',acc:'#5aa7ef',acc2:'#ffd36b'},{ear:'sivri',horn:'',mane:true,wing:true,legL:1.4}],
- ['Yada','su','turtle',{main:'#2f9fb8',dark:'#14506b',belly:'#d8f7ef',acc:'#ffd36b',acc2:'#7ff0e0'},{ear:'uzun',horn:'antler'}],
- ['Gökbörü','elektrik','quad',{main:'#4f6fae',dark:'#22315c',belly:'#e6eefc',acc:'#ffe14a',acc2:'#ffffff'},{ear:'sivri',horn:'',mane:true}],
- ['Şahmaran','zehir','serpent',{main:'#2f9d62',dark:'#155038',belly:'#f6e6a6',acc:'#e24a78',acc2:'#ffd34d'},{ear:'uzun',horn:'',crown:true,mane:true}],
- ['Karakoncolos','buz','biped',{main:'#dfeaf4',dark:'#4c6690',belly:'#ffffff',acc:'#58c4ef',acc2:'#29406e'},{ear:'yuvarlak',horn:'boga',mane:true}],
- ['Zümrüdüanka','psisik','bird',{main:'#12a877',dark:'#0b5a56',belly:'#ffe08a',acc:'#f0468f',acc2:'#ffc93c'},{ear:'uzun',horn:'',crown:true,wing:true}]];
-KADIM.forEach(([n,t,b,p])=>{const id=LN.length;LN.push({t,b,rar:3,p:{...p,eye:'#ff5a3c'},v:id*77,ta:KTAS[id][0],ev:[KTAS[id][1]],root:n,names:[n],rol:ROL[b],id,kadim:true})});
+// dört evrimli soylar
+const DORT=[54,279],DAD=[['Selcik','Selyunus','Selyüzgeç','Selejder'],['Sisçik','Sisfener','Sispelerin','Sishan']];
+// her ailenin adı, sınıfı ve görünüşü kavram.js'teki tariften gelir
+const aile=(t,b0,k,rar,x)=>{const id=LN.length,n=x.n,h=q=>HAY[x.h[Math.min(q,x.h.length-1)]],b=h(n-1).b;x.t=t;KAVRAM.push(x);LN.push({t,b,rar,root:k,names:x.ad||Array.from({length:n},(_,q)=>{const e=h(q).ek[Math.min(q,2)];return k+(e==='-'?kucult(k):e)}),rol:ROL[b],id,st:n,x,get p(){return paletOf(id,n-1)}})};
+TK.forEach((t,ti)=>{const ks=KOK[t].split(' '),N=ks.length;ks.forEach((k,i)=>{const o=(i*7+ti*4)%N,x=kavramKur(t,i),d=DORT.indexOf(LN.length);x.n=d<0?3:4;if(d>=0)x.ad=DAD[d];aile(t,'',k,o<12?0:o<19?1:o<N-2?2:3,x)})});
+const KADIM='Tanyel ates|Tunay hayalet|Evran toprak|Tulpar ucus|Yada su|Gökbörü elektrik|Şahmaran zehir|Karakoncolos buz|Zümrüdüanka psisik'.split('|').map(x=>x.split(' '));
+KADIM.forEach(([n,t],i)=>{const x=kavramKur('kadim',i);x.n=1;x.ad=[n];aile(t,'',n,3,x);LN[LN.length-1].kadim=true});
 const TANYEL=297,TUNAY=298;
-const DORT=[54,279],sidOf=(l,s)=>s===3?900+DORT.indexOf(l):l<297?l*3+s:891+l-297, lineOf=sid=>sid>=900?[DORT[sid-900],3]:sid<891?[Math.floor(sid/3),sid%3]:[297+sid-891,0], NSP=900+DORT.length;
+const sidOf=(l,s)=>s===3?900+DORT.indexOf(l):l<297?l*3+s:891+l-297, lineOf=sid=>sid>=900?[DORT[sid-900],3]:sid<891?[Math.floor(sid/3),sid%3]:[297+sid-891,0], NSP=900+DORT.length;
 const spName=c=>LN[c.l].names[LN[c.l].kadim?0:c.s];
-// çizimli soylar dört evrimlidir
-for(const[l,...ad]of[[54,'Selcik','Selyunus','Selyüzgeç','Selejder'],[279,'Sisçik','Sisfener','Sispelerin','Sishan']])LN[l].names=ad;
 const sonAs=l=>LN[l].names.length-1;
 const byType={};TK.forEach(t=>byType[t]=LN.filter(l=>l.t===t&&!l.kadim));
-const STARTERS=['ates','su','toprak','elektrik','ucus','buz','zehir','psisik','hayalet','dovus','kaya','bocek'].map((t,i)=>byType[t].find(l=>l.ta===['kirpi','kopekb','ayi','raptor','baykus','kumiho','frill','ninja','karga','aslan','boga','geyik'][i])||byType[t].find(l=>l.rar===1));
+const STARTERS=[120,54,2,150,74,230,175,247,279,213,134,40].map(i=>LN[i]);
 
 // ---------- Eşyalar ----------
 const IT={
