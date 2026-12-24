@@ -23,10 +23,10 @@ const eff=(a,d)=>!YENER[a]?1:YENER[a].includes(d)?1.6:YENER[d].includes(a)?.62:a
 
 // ---------- Nadirlik ----------
 const RAR=[
- {n:'Sıradan',c:'#7d8a94',w:70,base:10,cap:.72,gold:1,evo:[16,34,50],roll:[.16,.38,.31,.15]},
- {n:'Nadir',c:'#1f86dd',w:22,base:12,cap:.48,gold:1.7,evo:[18,38,54],roll:[.1,.32,.36,.22]},
- {n:'Destansı',c:'#9a3fd1',w:6.8,base:14,cap:.28,gold:3,evo:[22,44,62],roll:[.06,.24,.4,.3]},
- {n:'Efsane',c:'#e8920c',w:1.2,base:17,cap:.12,gold:6,evo:[30,55,74],roll:[.02,.16,.42,.4]}];
+ {n:'Sıradan',c:'#7d8a94',w:70,base:10,cap:.72,gold:1,evo:[16,34,50]},
+ {n:'Nadir',c:'#1f86dd',w:22,base:12,cap:.48,gold:1.7,evo:[18,38,54]},
+ {n:'Destansı',c:'#9a3fd1',w:6.8,base:14,cap:.28,gold:3,evo:[22,44,62]},
+ {n:'Efsane',c:'#e8920c',w:1.2,base:17,cap:.12,gold:6,evo:[30,55,74]}];
 
 // ---------- Yetenekler ----------
 // k: f fiziksel, p psikolojik, d durum | fx: [etki, şans, değer] ; + kendine, - rakibe
@@ -150,11 +150,24 @@ const takiSec=(iyi=1,r=R)=>{const w=k=>IT[k].w<10?IT[k].w*iyi:IT[k].w;let x=r()*
 // parıltılı ve alfa biçimleri: c.p, c.a
 const PARC=1.12,ALFC=1.25,vr=c=>(c.p?1:0)+(c.a?2:0),carp=c=>(c.p?PARC:1)*(c.a?ALFC:1);
 const buyut=(c,k)=>{const h=c.hp/c.st[0];c.st=c.st.map(v=>Math.round(v*k));c.hp=Math.round(c.st[0]*h)};
-const parilt=c=>{c.p=1;buyut(c,PARC);return c},alfaYap=c=>{c.a=1;buyut(c,ALFC);c.hp=c.st[0];return c};
+const parilt=c=>{sinifYuk(c,3);c.p=1;buyut(c,PARC);return c},alfaYap=c=>{sinifYuk(c,3);c.a=1;buyut(c,ALFC);c.hp=c.st[0];return c};
 const sonEv=c=>LN[c.l].kadim||c.s>=sonAs(c.l);
 
 // ---------- Yaratık üretimi ----------
-const roll=(rar,r)=>{let x=r(),a=RAR[rar].roll;for(let i=0;i<4;i++){if((x-=a[i])<0)return i}return 3};
+// sınıf (c.sn): her yaratığın kendi gücü. Seviye başına +0..+3 artışın dağılımını belirler; nadirlik yalnızca hangi sınıfın çıkacağını etkiler
+const SNF=[{n:'D',c:'#7c8590',r:[.3,.45,.2,.05],k:1.15},{n:'C',c:'#3f9a4c',r:[.2,.42,.28,.1],k:1.08},{n:'B',c:'#2580d6',r:[.12,.36,.34,.18],k:1},{n:'A',c:'#8b45d0',r:[.07,.26,.38,.29],k:.93},{n:'S',c:'#d9650a',r:[.03,.16,.38,.43],k:.85},{n:'SS',c:'#c9152f',r:[0,.07,.3,.63],k:.77}];
+const SNA=[[22,32,27,14,4,1],[5,19,33,28,11,4],[0,5,21,39,25,10],[0,0,5,30,45,20]];
+const snOf=c=>c.sn??2;
+const sinifSec=(l,r=R)=>{const a=SNA[LN[l].rar];let x=r()*100;for(let i=0;i<6;i++)if((x-=a[i])<0)return i;return 5};
+const roll=(sn,r)=>{let x=r(),a=SNF[sn].r;for(let i=0;i<4;i++){if((x-=a[i])<0)return i}return 3};
+// bir özelliğin seviye başına beklenen artışı (growOne ile aynı kurallar)
+function beklen(sn,c,i){const a=SNF[sn].r,L=LN[c.l],n=1+(L.rol.includes(i)?1:0)+(c.p||c.a?1:0);let t=0,e=0,o=0;for(let v=0;v<4;v++){t+=a[v];const q=Math.pow(Math.min(1,t),n);e+=(i?v:Math.max(1,v))*(q-o);o=q}return e}
+// sınıfı yükseltir: geçmiş seviyelerin farkını da özelliklere ekler
+function sinifYuk(c,n){const o=snOf(c);if(n<=o){c.sn=o;return c}const k=carp(c),f=c.st.map((_,i)=>Math.round(((beklen(n,c,i)-beklen(o,c,i))*(c.lv-1)+(n-o)*(i?1:2))*k));c.st=c.st.map((v,i)=>v+f[i]);if(c.hp>0)c.hp+=f[0];c.sn=n;return c}
+// sınıfı olmayan eski kayıtlar: gerçek özelliklerine en yakın sınıf bulunur, özelliklere dokunulmaz
+function sinifBul(c){if(c.lv<6)return sinifSec(c.l,rngOf((c.u||1)*53+c.l*7));const L=LN[c.l],B=RAR[L.rar].base+(L.kadim?3:0),k=carp(c)*(c.yumurta?1.15:1),x=c.st.reduce((a,b)=>a+b,0)/k-(34+B*6+(L.rol.includes(0)?8:0)+L.rol.filter(i=>i).length*3+2.5+c.s*30);let b=0,m=1e9;for(let s=0;s<6;s++){let e=(s-2)*7;for(let i=0;i<6;i++)e+=beklen(s,c,i)*(c.lv-1);if(Math.abs(e-x)<m){m=Math.abs(e-x);b=s}}return b}
+// aynı aileden d'yi c'ye katınca oluşacak hâl: yüksek sınıf ve yüksek özellikler geçer
+function aktarHal(c,d){const y={...c,st:[...c.st]};sinifYuk(y,Math.max(snOf(c),snOf(d)));y.st=y.st.map((v,i)=>Math.max(v,Math.round(d.st[i]/carp(d)*carp(c))));return y}
 const stageFor=(l,lv)=>{if(LN[l].kadim)return 0;let s=0;const E=RAR[LN[l].rar].evo;while(s<sonAs(l)&&lv>=E[s])s++;return s};
 let UID=1;
 // saldırı havuzu: [seviye, saldırı]
@@ -170,14 +183,14 @@ function bestSix(c){const u=unlocked(c),v=id=>{const k=SK[id];if(!k.p)return 0;r
  const o=[],ty={};for(const i of at){if(o.length>=4)break;if((ty[SK[i].t]||0)<2){o.push(i);ty[SK[i].t]=(ty[SK[i].t]||0)+1}}
  o.push(...du.slice(0,2));for(const i of[...at,...du])if(o.length<6&&!o.includes(i))o.push(i);return o.slice(0,6)}
 function growOne(c,r=R){const L=LN[c.l],g=[];
- for(let i=0;i<6;i++){let v=roll(L.rar,r);if(L.rol.includes(i))v=Math.max(v,roll(L.rar,r));if(c.p||c.a)v=Math.max(v,roll(L.rar,r));if(i===0)v=Math.max(1,v);c.st[i]+=v;g.push(v)}
- const sg={};for(const id in c.sb){const v=roll(L.rar,r);c.sb[id]+=v;sg[id]=v}return{g,sg}}
+ for(let i=0;i<6;i++){let v=roll(snOf(c),r);if(L.rol.includes(i))v=Math.max(v,roll(snOf(c),r));if(c.p||c.a)v=Math.max(v,roll(snOf(c),r));if(i===0)v=Math.max(1,v);c.st[i]+=v;g.push(v)}
+ const sg={};for(const id in c.sb){const v=roll(snOf(c),r);c.sb[id]+=v;sg[id]=v}return{g,sg}}
 function evoBonus(c){c.st[0]+=10;for(let i=1;i<6;i++)c.st[i]+=4}
 function newSkills(c){const v=Object.values(c.sb),m=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0,n=[];
  for(const id of unlocked(c))if(!(id in c.sb)){c.sb[id]=m;n.push(id);if(c.sk.length<6)c.sk.push(id)}return n}
-function make(l,lv,r=R){const L=LN[l],B=RAR[L.rar].base+(L.kadim?3:0);
- const c={u:0,l,s:0,lv:1,xp:0,hp:0,st:[34+B,0,0,0,0,0],sk:[],sb:{}};
- for(let i=1;i<6;i++)c.st[i]=B+ri(-1,2,r)+(L.rol.includes(i)?3:0);if(L.rol.includes(0))c.st[0]+=8;
+function make(l,lv,r=R,sn){const L=LN[l],B=RAR[L.rar].base+(L.kadim?3:0);if(sn==null)sn=r===R?sinifSec(l):sinifSec(l,rngOf(l*977+lv*31+5));
+ const c={u:0,l,sn,s:0,lv:1,xp:0,hp:0,st:[34+B+(sn-2)*2,0,0,0,0,0],sk:[],sb:{}};
+ for(let i=1;i<6;i++)c.st[i]=B+sn-2+ri(-1,2,r)+(L.rol.includes(i)?3:0);if(L.rol.includes(0))c.st[0]+=8;
  newSkills(c);while(c.lv<lv){c.lv++;growOne(c,r);newSkills(c);const s=stageFor(l,c.lv);if(s>c.s){c.s=s;evoBonus(c)}}
  c.sk=bestSix(c);c.hp=c.st[0];return derinle(c,r===R?R:rngOf(l*131+lv*17+7))}
 const xpNeed=l=>15+l*12, xpGain=(e,lv,tr)=>Math.round((8+e.lv*4)*(tr===true?1.5:tr||1)*(1+LN[e.l].rar*.15)*clamp(1+(e.lv-lv)*.13,.12,2.6));

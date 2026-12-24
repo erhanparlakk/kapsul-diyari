@@ -2,7 +2,7 @@
 IT.fosil={n:'Eski fosil',d:'Üç tanesi bir araya gelince maden ocağındaki bilgin, içindeki yaratığı uyandırabilir.',f:0,toz:1,c:'#c9b48e',r:99};
 const kopya=c=>JSON.parse(JSON.stringify(c)),gorS=y=>({x:y.x,z:y.z});
 // yaratığı kupa seviyesine indirir; huy, cevher, takı ve ad yerinde kalır
-function seviyele(c,lv){if(c.lv<=lv){const q=kopya(c);q.kir=1;q.hp=q.st[0];return q}const q=make(c.l,lv,rngOf((c.u||1)*31+lv));for(const k of['hy','ct','ds','tk','gt','ad','u'])if(c[k]!=null)q[k]=c[k];if(c.p)parilt(q);if(c.a)alfaYap(q);q.kir=1;q.hp=q.st[0];return q}
+function seviyele(c,lv){if(c.lv<=lv){const q=kopya(c);q.kir=1;q.hp=q.st[0];return q}const q=make(c.l,lv,rngOf((c.u||1)*31+lv),snOf(c));for(const k of['hy','ct','ds','tk','gt','ad','u'])if(c[k]!=null)q[k]=c[k];if(c.p)parilt(q);if(c.a)alfaYap(q);q.kir=1;q.hp=q.st[0];return q}
 const ode=(it,g)=>{odulVer(it,g);return[...Object.keys(it).map(k=>`${it[k]} ${IT[k].n.toLocaleLowerCase('tr')}`),...(g?[g.toLocaleString('tr-TR')+' akçe']:[])].join(', ')};
 // ---------- yapılar ----------
 const YERS={maden:['#8a6a3a','Maden ocağı'],magara:['#2f2a4a','Derin mağara'],pist:['#2b86d9','Yarış pisti'],ciftlik:['#4f9a3e','Çiftlik'],kupa:['#d99a14','Kupa meydanı']};
