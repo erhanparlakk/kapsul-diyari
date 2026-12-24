@@ -6,7 +6,7 @@ const TEMA={
  elektrik:[64,'dor',112,[0,3,0,6],'kare','arp',1],zehir:[58,'kur',86,[0,1,0,3],'saz','tel',0],buz:[69,'min',76,[0,5,2,6],'can','arp',0],psisik:[61,'lid',80,[0,1,5,4],'can','arp',0],
  hayalet:[57,'min',72,[0,5,3,4],'can','ped',0],bocek:[65,'mix',108,[0,6,3,0],'saz','arp',1],kaya:[55,'dor',88,[0,3,6,0],'saz','tel',1],dovus:[59,'min',110,[0,6,5,6],'flut','tel',1],
  vahsi:[57,'min',148,[0,5,6,0],'kare','kos',2],egitmen:[62,'dor',156,[0,3,6,4],'kare','kos',2],patron:[52,'hic',164,[0,1,0,6],'kare','kos',3],
- kamp:[60,'maj',68,[0,3,0,4],'saz','tel',0],ciftlik:[67,'maj',94,[0,3,4,0],'flut','tel',1],magara:[50,'kur',70,[0,1,0,5],'can','ped',0],yaris:[64,'mix',152,[0,6,3,4],'saz','kos',2]};
+ gok:[67,'maj',126,[0,4,5,3],'flut','arp',1],kamp:[60,'maj',68,[0,3,0,4],'saz','tel',0],ciftlik:[67,'maj',94,[0,3,4,0],'flut','tel',1],magara:[50,'kur',70,[0,1,0,5],'can','ped',0],yaris:[64,'mix',152,[0,6,3,4],'saz','kos',2]};
 const hz_=m=>440*Math.pow(2,(m-69)/12);
 const BST={};
 // sekizlik adımlarla 8 ölçülük ezgi: A A' B A
@@ -29,7 +29,7 @@ function olcuYaz(c,ad,n,t,gece){const[k,,bp0,,cal,dok,dv]=TEMA[ad],b=beste(ad),b
  else for(const[q,m]of[[0,ak[0]-24],[4,(ak[2]>ak[0]+7?ak[0]:ak[2])-24]])c.ses(t+q*e,e*3.4,.15,'triangle',hz_(m),{at:.02});
  if(dv&&!gece&&!sus){const vur=dv>1?[0,3,4,6]:[0,4],tr=dv>1?[2,6]:[3,6];for(const q of vur)c.ses(t+q*e,.16,.3*(dv>1?1:.6),'sine',130,{kay:42});for(const q of tr)c.gur(t+q*e,.11,dv>1?.13:.05,'bandpass',1700);for(let q=0;q<8;q++)c.gur(t+q*e,.035,q%2?.035:.02,'highpass',7000);if(dv>2)for(const q of[1,5,7])c.ses(t+q*e,.2,.2,'sine',95,{kay:50});if(i===7)for(let q=4;q<8;q++)c.gur(t+q*e,.08,.06+q*.01,'bandpass',900+q*200)}
  return L}
-let MZK=null;const muzSec=()=>{if(mode==='baslik')return null;if(mode==='savas'){const o=B&&B.o;if(!o)return MZK&&MZK.ad.split('*')[0]||'vahsi';return o.devc||['hikaye','lig','arena'].includes(o.kind)?'patron':o.kind==='vahsi'?'vahsi':'egitmen'}if(window.MAGD)return'magara';if(KMP)return'kamp';if(typeof YRS!=='undefined'&&YRS)return'yaris';const c=typeof cifYer!=='undefined'&&cifYer();if(c&&Math.hypot(c.x-P.x,c.z-P.z)<19)return'ciftlik';return curT};
+let MZK=null;const muzSec=()=>{if(mode==='baslik')return null;if(mode==='savas'){const o=B&&B.o;if(!o)return MZK&&MZK.ad.split('*')[0]||'vahsi';return o.devc||['hikaye','lig','arena'].includes(o.kind)?'patron':o.kind==='vahsi'?'vahsi':'egitmen'}if(window.MAGD)return'magara';if(KMP)return'kamp';if(typeof YRS!=='undefined'&&YRS)return'yaris';const c=typeof cifYer!=='undefined'&&cifYer();if(c&&Math.hypot(c.x-P.x,c.z-P.z)<19)return'ciftlik';if(UCK)return'gok';return curT};
 function muzTik(){if(!AC||AC.state!=='running'||document.hidden)return;const x=AC,ad=S.opt.muz&&!GOSTERI_()?muzSec():null,ge=ad&&mode==='dunya'&&!window.MAGD&&!YRS&&geceMi(),k=ad?ad+(ge?'*g':''):null;
  if((MZK&&MZK.ad)!==k){const now=x.currentTime;if(MZK){const e=MZK.v,d=mode==='savas'?.35:1.6;e.gain.cancelScheduledValues(now);e.gain.setValueAtTime(e.gain.value,now);e.gain.linearRampToValueAtTime(0,now+d);setTimeout(()=>e.disconnect(),d*1000+600);MZK=null}
   if(k){const v=x.createGain();v.gain.setValueAtTime(0,now);v.gain.linearRampToValueAtTime(mode==='savas'?.5:.42,now+(mode==='savas'?.25:2));v.connect(x.destination);MZK={ad:k,v,c:new Calgi(x,v),n:0,t:now+(mode==='savas'?.1:.7)}}}

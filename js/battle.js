@@ -148,7 +148,7 @@ async function fight(o){ // {kind,team,n,name,type,gold,noRun}
  closeAll();$('#toasts').innerHTML='';mode='savas';document.body.classList.add('savas');o.n=o.n||1;document.body.classList.toggle('iki',o.n>1);BU={info:BU.info,gold:0,ups:[],learn:[],rez:[]};flash('#fff',1);snd(200,.5,'sawtooth',.08,900);setStage(o.type,o.kind);VW=new View(o.n);{const z=GOSTERI_()?1:S.opt.zor??1;o.zor=[.78,1,1.2][z];if(o.kind!=='vahsi'){if(z>1)o.smart=Math.min(1,(o.smart||.8)+.12);for(const c of o.team)if(c.lv>=20&&!talTop(c)){for(const i of LN[c.l].rol)if(i)c.ta[i]=Math.min(TALTEK,Math.round(c.lv*.2))}}}if(!o.hava)o.hava=['arena','lig','hikaye'].includes(o.kind)||GOSTERI_()?'acik':havaSimdi();B=new Battle(S.team,o.team,o.n,{...o,hook:bHook});if(o.devc){for(const c of o.team){B.cevler.set(c,c.ct);B.v(c).cev=c.ct}B.cevK[1]=1}havaGorsel(B.hava);$('#bp').innerHTML='';
  for(const x of B.live(1)){VW.put(x.c,1,x.k);seen(x.c)}plates();await say(o.kind==='vahsi'?o.giris||`${o.team[0].p?'Parıltılı bir':o.team[0].az?'Azman bir':'Yabani'} ${spName(o.team[0])} karşına çıktı!`:o.giris||`${o.name} ${o.n>1?'ikili dövüş':'dövüş'} istiyor!`,1.3);for(const x of B.live(0))VW.put(x.c,0,x.k);await say(B.live(0).map(x=>spName(x.c)).join(' ve ')+', göster kendini!',.9);
  for(const s of[0,1])for(const x of B.live(s))await B.gir(s,x.k);
- let res=null;while(!(res=B.over())){const acts=[];BU.rez=[];const my=B.live(0);
+ let res=null;while(!(res=B.over())){if(o.kacak&&B.turn>3&&R()<.38&&B.live(1).length){const q=VW.g.get(o.team[0]);if(q)play(q,'kac',.6);await say(`${spName(o.team[0])} rüzgâr gibi uzaklaştı!`,1.3);res='kac';break}const acts=[];BU.rez=[];const my=B.live(0);
   for(let i=0;i<my.length;i++){const a=await askAction(my[i].c,my[i].k,i>0);if(a.t==='geri'){const p=acts.pop();if(p&&p.a.t==='deg')BU.rez.pop();i-=2;continue}if(a.t==='pes'){res='kaybet';break}if(a.t==='kac'){const f=Math.max(...B.live(1).map(x=>B.stat(x.c,'hz')));if(R()<clamp(.55+(B.stat(my[0].c,'hz')-f)/f*.6,.35,.97)){res='kac';break}a.t='fn';a.fn=()=>say('Kaçamadın!')}if(a.t==='deg')BU.rez.push(a.i);acts.push({s:0,k:my[i].k,a})}
   if(res)break;for(const x of B.live(1)){const a=B.ai(1,x.k,o.smart||(o.kind==='vahsi'?.45:.8));if(o.cev&&!B.bench(1).length)a.cev=1;acts.push({s:1,k:x.k,a})}if(o.esik)for(const x of B.live(1))if(B.turn%2)acts.push({s:1,k:x.k,a:B.ai(1,x.k,.7)});plates();await B.round(acts);plates();
   if(B.over())continue;for(let k=0;k<o.n;k++){const c=B.at(1,k);if(!c||c.hp<=0){VW.rem(1,k);await B.swap(1,k,B.aiNext(1))}}
@@ -160,7 +160,7 @@ async function fight(o){ // {kind,team,n,name,type,gold,noRun}
   if(BU.gold||o.gold){const m=Math.round(BU.gold+(o.gold||0));S.money+=m;S.st.g=(S.st.g||0)+m;await say(`${m} akçe kazandın!`,1.1)}
   const tk=takiSec(o.kind==='vahsi'?1:o.kind==='egitmen'?1.8:2.6);odulVer({[tk]:1});await say(`Ganimet: ${IT[tk].n}! Çantana koydun.`,1.2)}
  else if(res==='kaybet'&&!o.soft){const m=Math.min(S.money,Math.round(S.money*.08));S.money-=m;await say(`Yaratıkların tükendi. ${m} akçe düşürdün ve şifa evine taşındın.`,2.2)}
- else if(res==='kac')await say('Güvenle uzaklaştın.',.8);
+ else if(res==='kac'&&!o.kacak)await say('Güvenle uzaklaştın.',.8);
  const up=BU.ups,learn=BU.learn,evo=S.team.filter(c=>canEvo(c)&&!c.kir);for(const c of evo)await evolve(c);
  VW.clear();VW=null;B=null;havaGorsel('acik');$('#hvs').className='';mode='dunya';document.body.classList.remove('savas');flash('#fff',.8);$('#nums').innerHTML='';
  if(res==='kaybet'&&!o.soft)goHeal();else if(res==='kaybet')S.team.forEach(c=>c.hp=Math.max(1,c.hp));save();
