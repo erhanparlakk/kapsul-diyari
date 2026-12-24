@@ -2,7 +2,7 @@
 const M=(x,y,z)=>[x,y,z],iki=f=>{f(1);f(-1)};
 const pence=(c,k,p,r,yon=[0,-.3,1],n=3,L=1)=>{const P=c.P;for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.6;c.bic(k,1,add3(p,[a*r*.95,0,0]),[yon[0]+a*.5,yon[1],yon[2]],r*(.8+c.q*.7)*L,r*.24,{c:P.pn,c2:P.pn2,th:.9,bend:[0,-.35,0],n:4})}};
 function kafa(c,par,pb,p,r,a,o={}){const{P,q,B}=c,t=o.h||a.h,k=o.k??c.kem('bas',par,pb,{rol:'bas'}),A=c.A,Q=(x,y,z)=>[p[0]+x*r,p[1]+y*r,p[2]+z*r],e=(x,y,z,rx,ry,rz,w={})=>c.e(k,Q(x,y,z),[rx*r,ry*r,rz*r],{y:.16*r,...w}),u=(a1,ra,b1,rb,w={})=>c.u(k,Q(...a1),ra*r,Q(...b1),rb*r,{y:.2*r,...w});c.kb=k;
- const yas=lerp(.86,.64,q)*(c.v==='z'?1.08:1),stil=q<.3?0:1,parlak=c.v==='k'&&q>.6;let G={y:.44,p:.06,s:.36*yas,st:parlak&&['kopek','kedi','surungen','timsah','yilan','yarasa','at'].includes(t)&&c.r0>.5?2:stil},ag={y:-.42,s:.24},cene=null,N=1;
+ const yas=lerp(.8,.7,q)*(c.v==='z'?1.08:1),stil=q<.3?0:1,parlak=c.v==='k'&&q>.6;let G={y:.44,p:.06,s:.36*yas,st:parlak&&['kopek','kedi','surungen','timsah','yilan','yarasa','at'].includes(t)&&c.r0>.5?2:stil},ag={y:-.42,s:.24},cene=null,N=1;
  const jaw=(a1,ra,b1,rb,w=1)=>{const j=c.kem('cene',k,Q(0,a1[1]+.12,a1[2]-.25),{rol:'cene'}),g0=c.gr;c.gr=1;c.u(j,Q(...a1),ra*r,Q(...b1),rb*r,{w,y:.05*r,z:4});c.gr=g0;cene=j;ag=null;return j};
  const dis=(n,z0,z1,y,w0,w1,L,yn=-1,kk=k)=>iki(s=>{for(let i=0;i<n;i++){const f=n>1?i/(n-1):0;c.bic(kk,1,Q(s*lerp(w0,w1,f),y,lerp(z0,z1,f)),[0,yn,.08],L*r*(i%2&&n>2?.65:1),.06*r,{c:'#fffaf0',th:1,n:3})}});
  if(t==='kopek'){const z=1.0+.52*q;e(0,0,0,lerp(1,.92,q),lerp(.93,.84,q),1);u([0,-.1,.4],.48,[0,-.27,z],.24,{w:1.1,bl:[0,-.75,.65,-.1]});c.sek(k,1,G_.sph,P.bn,Q(0,-.12,z+.2),[.13*r,.1*r,.1*r]);if(q>.3)iki(s=>e(s*.55,-.18,.2,.45,.42,.45));jaw([0,-.5,.4],.25,[0,-.49,z-.08],.15);if(q>.3)dis(1,z-.02,z,-.38,.17,.17,.3+q*.12);G.y=lerp(.46,.62,q);G.p=.06+.2*q}
@@ -29,12 +29,13 @@ function kafa(c,par,pb,p,r,a,o={}){const{P,q,B}=c,t=o.h||a.h,k=o.k??c.kem('bas',
  else if(t==='fener'){c.sek(k,2,G_.sph,P.acc2,Q(0,-.05,0),[.8*r,.85*r,.8*r]);e(0,-.05,0,.86,.9,.86,{z:4});for(let i=0;i<6;i++){const w=i*1.047+.5;c.boru(k,1,[Q(Math.sin(w)*.5,.85,Math.cos(w)*.5),Q(Math.sin(w)*.98,-.05,Math.cos(w)*.98),Q(Math.sin(w)*.5,-.92,Math.cos(w)*.5)],.05*r,.05*r,{c:P.dark})}c.sek(k,1,G_.con4,P.dark,Q(0,1.12,0),[.75*r,.5*r,.75*r],[0,.78,0]);c.sek(k,1,G_.ha,P.dark,Q(0,1.5,0),.16*r);G={y:.0,p:0,x:.3,s:.3,st:0,kp:P.belly};G.y=.34;ag={y:-.5,s:.24}}
  else{G=o.G||G;ag=o.ag===undefined?ag:o.ag}
  if(o.G)G={...G,...o.G};if(o.ag!==undefined)ag=o.ag;
- // gözler ve ağız
- iki(s=>{const n=nrm([Math.sin(s*G.y)*Math.cos(G.p),Math.sin(G.p),Math.cos(G.y)*Math.cos(G.p)]),m=G.x!=null?Q(s*G.x,G.yk||0,G.zk||.2):Q(0,0,0),R0=G.x!=null?r*.5:r;c.yama(s>0?0:1,m,n,G.s*r*1.42,G.s*r*1.5,8,R0*1.6)});
+ // gözler ve ağız: küçük, dar kapaklı, yırtıcı bakışlı
+ const gk=G.s<.24?.86:lerp(.6,.6,q);
+ iki(s=>{const n=nrm([Math.sin(s*G.y)*Math.cos(G.p),Math.sin(G.p),Math.cos(G.y)*Math.cos(G.p)]),m=G.x!=null?Q(s*G.x,G.yk||0,G.zk||.2):Q(0,0,0),R0=G.x!=null?r*.5:r;c.yama(s>0?0:1,m,n,G.s*r*1.42*gk,G.s*r*1.5*gk,8,R0*1.6)});
  if(ag)c.yama(2,Q(0,0,0),nrm([0,Math.sin(ag.y),Math.cos(ag.y)]),ag.s*r*1.5,(ag.sy||ag.s*.85)*r*1.4,8,r*1.7);
- c.yz={ir:P.eye,kp:G.kp,ks:P.dark,st:G.st,as:c.v==='z'?q*.45:c.v==='k'?.7+q*.6:.25+q*.75,kr:0};
+ c.yz={ir:P.eye,kp:G.kp,ks:P.dark,st:Math.max(1,G.st||0),as:c.v==='z'?.7+q*.2:c.v==='k'?1.05+q*.15:.85+q*.2,kr:0};
  // kaş çıkıntısı ve elmacık kemiği: yüze keskin, yırtıcı bir hat verir
- if(q>.15&&!['kurbaga','fener','solucan','kafatasi','migfer','gaga','baykus','bocek','timsah','fil'].includes(t)){const g=.55+.45*q,ya=Math.sin(G.y);iki(s=>{c.u(k,Q(s*.2,.4,.84),.1*g*r,Q(s*(ya+.3),.66,.36),.15*g*r,{y:.07*r});c.u(k,Q(s*.44,-.42,.66),.1*g*r,Q(s*.86,-.24,.08),.15*g*r,{y:.09*r})})}
+ if(q>.15&&!['kurbaga','fener','solucan','kafatasi','migfer','gaga','baykus','bocek','timsah','fil'].includes(t)){const g=.55+.45*q,ya=Math.sin(G.y);iki(s=>{c.u(k,Q(s*.2,.3,.84),.1*g*r,Q(s*(ya+.2),.5,.52),.1*g*r,{y:.07*r});c.u(k,Q(s*.44,-.42,.66),.1*g*r,Q(s*.86,-.24,.08),.15*g*r,{y:.09*r})})}
  // kulaklar
  const ku=o.ku??a.ku,kul=(s,x,y,z,ad='kul')=>c.kem(ad+(s>0?'A':'B'),k,Q(s*x,y,z),{rol:'kul',sd:s}),kb=(kk,b0,d,L,w,bd,i2=P.ki)=>{const pr=[.75,1,.72,.04];c.bic(kk,1,b0,d,L*r,w*r,{c:P.main,c2:P.kt||P.main,th:.28,pr,bend:bd,n:6,kes:.74});c.bic(kk,1,add3(b0,[0,.02*r,.075*r*w*2]),d,L*.8*r,w*.62*r,{c:i2,th:.2,pr,bend:bd,n:5})},s0=lerp(1.12,1,q);
  if(ku==='sivri')iki(s=>kb(kul(s,.52,.72,-.05),Q(s*.55,.62,-.05),[s*.42,1,-.05],.92*s0,.34,[s*.08,0,0]));

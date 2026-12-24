@@ -1,10 +1,10 @@
 // ---------- Durum ve kayıt ----------
 const $=q=>document.querySelector(q),KEY='kapsul-diyari-1';
-const S0=()=>({v:1,t:0,x:CITY[0].x,z:CITY[0].z+9,money:600,team:[],pc:[],items:{kap1:8,can1:4},b:0,seen:{},caught:{},vis:[0],heal:0,tr:{},npc:{},gor:{},ch:0,parca:0,shr:{},champ:0,son:0,ty:0,tu:0,par:{},alf:{},hed:{},bil:{},opt:{ses:1,golge:1,hiz:1,sinema:1,kam:8},uid:1,st:{},tod:.36});
+const S0=()=>({v:1,t:0,x:CITY[0].x,z:CITY[0].z+9,money:600,team:[],pc:[],items:{kap1:8,can1:4},b:0,seen:{},caught:{},vis:[0],heal:0,tr:{},npc:{},gor:{},ch:0,hv:1,skor:[0,0],ada:null,mit:{},shr:{},champ:0,son:0,ty:0,tu:0,par:{},alf:{},hed:{},bil:{},opt:{ses:1,golge:1,hiz:1,sinema:1,kam:8},uid:1,st:{},tod:.36});
 let S=S0(),mode='baslik',cloud=null;
 function save(now){if(window.GOSTERI||mode==='baslik'||!S.team.length)return;S.t=Date.now();if(typeof P!=='undefined'&&!film.on){S.x=P.x;S.z=P.z}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(save.c);save.c=setTimeout(cloudSave,now?0:6000)}
 async function cloudSave(){if(!cloud||!cloud.ready||cloud.busy||!S.team.length)return;cloud.busy=1;try{await cloud.doc.set({t:S.t,d:JSON.stringify(S)})}catch(e){}cloud.busy=0}
-const fixS=o=>{const d=S0();const s={...d,...o};s.opt={...d.opt,...o.opt};[...s.team,...s.pc].forEach(newSkills);return s};
+const fixS=o=>{const d=S0();const s={...d,...o};s.opt={...d.opt,...o.opt};if(!o.hv){s.hv=1;s.ch=0;s.son=0;s.skor=[0,0];s.mit={}}[...s.team,...s.pc].forEach(newSkills);return s};
 // ---------- Küçük resimler ----------
 let TH=new Map(),TQ=[];const thKey=(l,s,v=0)=>l+'_'+s+'_'+v;
 const th=(l,s,cl='',v=0)=>{const k=thKey(l,s,v),u=TH.get(k);if(!u&&!TQ.includes(k))TQ.push(k);return`<img class="th ${cl}" alt="" data-th="${k}" src="${u||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}">`};

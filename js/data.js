@@ -100,7 +100,7 @@ const aile=(t,b0,k,rar,x)=>{const id=LN.length,n=x.n,h=q=>HAY[x.h[Math.min(q,x.h
 TK.forEach((t,ti)=>{const ks=KOK[t].split(' '),N=ks.length;ks.forEach((k,i)=>{const o=(i*7+ti*4)%N,x=kavramKur(t,i),d=DORT.indexOf(LN.length);x.n=d<0?3:4;if(d>=0)x.ad=DAD[d];aile(t,'',k,o<12?0:o<19?1:o<N-2?2:3,x)})});
 const KADIM='Tanyel ates|Tunay hayalet|Evran toprak|Tulpar ucus|Yada su|Gökbörü elektrik|Şahmaran zehir|Karakoncolos buz|Zümrüdüanka psisik|Fenrir buz|Kraken su|Sfenks toprak|Fırtınakuşu elektrik|Orochi zehir|Ketzalkoatl ucus|Baku psisik|Nian dovus|Minotor kaya|Anansi bocek|Kitsune ates|Yelbeğen hayalet'.split('|').map(x=>x.split(' '));
 KADIM.forEach(([n,t],i)=>{const x=kavramKur('kadim',i);x.n=1;x.ad=[n];aile(t,'',n,3,x);LN[LN.length-1].kadim=true});
-const TANYEL=297,TUNAY=298,YELB=317;
+const TANYEL=297,TUNAY=298,FENR=306,KRAK=307,SFEN=308,FIRT=309,OROC=310,KETZ=311,BAKU=312,NIAN=313,MINO=314,ANAN=315,KITS=316,YELB=317;
 const sidOf=(l,s)=>s===3?900+DORT.indexOf(l):l<297?l*3+s:l<306?891+l-297:596+l, lineOf=sid=>sid>=902?[sid-596,0]:sid>=900?[DORT[sid-900],3]:sid<891?[Math.floor(sid/3),sid%3]:[297+sid-891,0], NSP=900+DORT.length+LN.length-306;
 const spName=c=>LN[c.l].names[LN[c.l].kadim?0:c.s];
 const sonAs=l=>LN[l].names.length-1;

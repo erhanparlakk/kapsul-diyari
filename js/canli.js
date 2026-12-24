@@ -2,8 +2,8 @@
 const lr3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],SAAT={value:0};
 const isle=(h,fn)=>{const o={};new THREE.Color(h).getHSL(o);const r=fn(o.h*360,o.s,o.l);return hsl(r[0],r[1],r[2])};
 // hacimlerin uzaklığı: s.t=0 elipsoit, 1 koni gövde. s.h koni üstündeki yer
-// yontma ölçüsü: küre yerine 32 düzlemli taş. Sırt, burun ve yan hatlar x=0,y=0,z=0 düzlemlerinde keskin sırt yapar
-const YT=.16,yon=(a,b,c)=>{a=a<0?-a:a;b=b<0?-b:b;c=c<0?-c:c;const k=Math.sqrt(a*a+b*b+c*c),m=Math.max(.9*a+.31*b+.31*c,.31*a+.9*b+.31*c,.31*a+.31*b+.9*c,.585*(a+b+c));return m*1.035*(1-YT)+k*YT};
+// hacim ölçüsü: küreye yakın, sırt ve burun çizgisinde hafif belirgin hat
+const YT=.86,yon=(a,b,c)=>{a=a<0?-a:a;b=b<0?-b:b;c=c<0?-c:c;const k=Math.sqrt(a*a+b*b+c*c),m=Math.max(.9*a+.31*b+.31*c,.31*a+.9*b+.31*c,.31*a+.31*b+.9*c,.585*(a+b+c));return m*1.035*(1-YT)+k*YT};
 function uzk(s,x,y,z){if(s.t){let X=x-s.a[0],Y=y-s.a[1],Z=z-s.a[2];X/=s.w;const q=s.d;let h=(X*q[0]+Y*q[1]+Z*q[2])/s.L2;h=h<0?0:h>1?1:h;s.h=h;X-=q[0]*h;Y-=q[1]*h;Z-=q[2]*h;const A=s.U,C=s.W,D=s.D;return(yon(X*A[0]+Y*A[1]+Z*A[2],X*C[0]+Y*C[1]+Z*C[2],X*D[0]+Y*D[1]+Z*D[2])-(s.ra+(s.rb-s.ra)*h))*(s.w<1?s.w:1)}
  let X=x-s.c[0],Y=y-s.c[1],Z=z-s.c[2];if(s.rz){const a=X*s.cz+Y*s.sz;Y=-X*s.sz+Y*s.cz;X=a}if(s.rx){const a=Y*s.cx+Z*s.sx;Z=-Y*s.sx+Z*s.cx;Y=a}const r=s.r,a=X/r[0],b=Y/r[1],c=Z/r[2],k0=Math.sqrt(a*a+b*b+c*c);if(k0<1e-4)return-Math.min(...r);const A=a/r[0],B=b/r[1],C=c/r[2];return k0*(yon(a,b,c)-1)/Math.sqrt(A*A+B*B+C*C)}
 const smn=(a,b,k)=>{const h=k-Math.abs(a-b);return h>0?Math.min(a,b)-h*h/(4*k):Math.min(a,b)};
@@ -17,7 +17,7 @@ function yuzeyAg(S,hh){const lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];for(const s of
  const dq=(a,b,c,d,t)=>{if(a<0||b<0||c<0||d<0)return;t?ix.push(a,c,b,a,d,c):ix.push(a,b,c,a,c,d)};
  for(let k=1;k<N[2]-1;k++)for(let j=1;j<N[1]-1;j++)for(let i=1;i<nx-1;i++){const q=k*nxy+j*nx+i,a=F[q]<0;if(a!==F[q+1]<0)dq(V[q],V[q-nx],V[q-nx-nxy],V[q-nxy],!a);if(a!==F[q+nx]<0)dq(V[q],V[q-nxy],V[q-nxy-1],V[q-1],!a);if(a!==F[q+nxy]<0)dq(V[q],V[q-1],V[q-1-nx],V[q-nx],!a)}
  return{p,ix}}
-const KY=.42;
+const KY=.74;
 class Can{
  constructor(){this.dolu=new Set();this.K=[];this.S=[];this.B=new Bld();this.E=[];this.T=[];this.Fl=[];this.Y=[];this.A={sirt:[],omuz:[],bilek:[],kulak:[],ayak:[]};this.gr=0}
  kem(ad,pa,p,o={}){this.K.push({ad,pa,p:[...p],...o});return this.K.length-1}
@@ -25,9 +25,9 @@ class Can{
  u(k,a,ra,b,rb,o={}){const w=o.w||1,d=[(b[0]-a[0])/w,b[1]-a[1],b[2]-a[2]],D=nrm(d);let U=add3([1,0,0],D,-D[0]);if(Math.hypot(...U)<.3)U=add3([0,0,1],D,-D[2]);U=nrm(U);this.S.push({t:1,U,W:crs(D,U),D,k,k2:o.k2,a,b,ra,rb,w,d,L2:d[0]*d[0]+d[1]*d[1]+d[2]*d[2]+1e-9,y:(o.y??.08)*KY,z:o.z||0,z2:o.z2,bl:o.bl,gr:this.gr,ks:o.ks});return this}
  // ek parça: kat 1 katı, 2 ışıklı, 3 kumaş/yumuşak. fl=[kök, ölçü]: dalgalanma
  ek(k,kat,f,fl){const n0=this.B.k;f(this.B);if(fl){_v.set(...fl[0]).applyMatrix4(this.B.m);fl=[[_v.x,_v.y,_v.z],fl[1]/this.B.m.getMaxScaleOnAxis()]}for(let i=n0;i<this.B.k;i++){this.E.push(k);this.T.push(kat);if(fl){const p=this.B.p;this.Fl.push(Math.min(1.4,Math.hypot(p[i*3]-fl[0][0],p[i*3+1]-fl[0][1],p[i*3+2]-fl[0][2])*fl[1]))}else this.Fl.push(0)}return this}
- bic(k,kat,p,d,L,w,o={}){return this.ek(k,kat,b=>bicak(b,p,d,L,w,{y:kat===3||kat===2,n:5,...o}),o.fl?[p,o.fl/L]:null)}
- boru(k,kat,pts,ra,rb,o={}){const n=pts.length-1,c1=C_(o.c),c2=C_(o.c2||o.c);return this.ek(k,kat,b=>loft(b,pts.map((p,i)=>{const t=i/n,r=(o.pr?o.pr(t):1)*lerp(ra,rb,t);return[...p,r,r*(o.th||1)]}),{y:kat===3||kat===2,seg:o.seg||8,n:o.n||n*3,u0:o.u0??.5,u1:o.u1??.5,s:o.s,f:t=>(o.st?Math.floor(t*o.st)%2:t>(o.kes??.7))?c2:c1}),o.fl?[pts[0],o.fl]:null)}
- sek(k,kat,g,c,p,s,r=[0,0,0],c2){s=Array.isArray(s)?s:[s,s,s];if(g===G.sph&&Math.max(...s)*this.B.m.getMaxScaleOnAxis()<.062)g=G.lo;if(kat===1){if(g===G.sph&&Math.max(...s)*this.B.m.getMaxScaleOnAxis()>.13)g=G.ic1}return this.ek(k,kat,b=>b.add(g,c,p[0],p[1],p[2],s[0],s[1],s[2],r[0],r[1],r[2],c2))}
+ bic(k,kat,p,d,L,w,o={}){return this.ek(k,kat,b=>bicak(b,p,d,L,w,{y:1,n:5,...o}),o.fl?[p,o.fl/L]:null)}
+ boru(k,kat,pts,ra,rb,o={}){const n=pts.length-1,c1=C_(o.c),c2=C_(o.c2||o.c);return this.ek(k,kat,b=>loft(b,pts.map((p,i)=>{const t=i/n,r=(o.pr?o.pr(t):1)*lerp(ra,rb,t);return[...p,r,r*(o.th||1)]}),{y:1,seg:o.seg||8,n:o.n||n*3,u0:o.u0??.5,u1:o.u1??.5,s:o.s,f:t=>(o.st?Math.floor(t*o.st)%2:t>(o.kes??.7))?c2:c1}),o.fl?[pts[0],o.fl]:null)}
+ sek(k,kat,g,c,p,s,r=[0,0,0],c2){s=Array.isArray(s)?s:[s,s,s];if(g===G.sph&&Math.max(...s)*this.B.m.getMaxScaleOnAxis()<.062)g=G.lo;return this.ek(k,kat,b=>b.add(g,c,p[0],p[1],p[2],s[0],s[1],s[2],r[0],r[1],r[2],c2))}
  k_(ad){const i=this.K.findIndex(k=>k.ad===ad);return i<0?null:i}
  // geometriyi topla
  kur(hh){const P=this.P,pos=[],nor=[],zon=[],col=[],si=[],sw=[],ek=[],ix=[],dn=[],mc=C_(P.main);
@@ -40,11 +40,11 @@ class Can{
     KP[i]=[x,y,z];KN[i]=g;KA[i]=[[f(1),f(2),Math.max(f(4),bl/bw*.2),f(3)],gr&&g[1]>.55?1:0,w,t,ao]}
    // kenarları keskinleştir: her köşe, çevresindeki düzlemlerin kesiştiği yere oturur
    const KM=Array.from({length:n},()=>new Set()),X=m.ix;for(let i=0;i<X.length;i+=3)for(const[a,b]of[[0,1],[1,2],[2,0]]){KM[X[i+a]].add(X[i+b]);KM[X[i+b]].add(X[i+a])}
-   const h1=gr?hh*.75:hh,YP=KP.map((p,i)=>{const N0=KN[i];let sv=1;for(const j of KM[i])sv=Math.min(sv,dt3(N0,KN[j]));if(sv>.93)return p;const la=.09;let a=la,b=0,c=0,d=la,e=0,f=la,u=0,v=0,w=0;for(const j of[i,...KM[i]]){const q=KN[j],o=KP[j],z=q[0]*(o[0]-p[0])+q[1]*(o[1]-p[1])+q[2]*(o[2]-p[2]);a+=q[0]*q[0];b+=q[0]*q[1];c+=q[0]*q[2];d+=q[1]*q[1];e+=q[1]*q[2];f+=q[2]*q[2];u+=q[0]*z;v+=q[1]*z;w+=q[2]*z}
+   const h1=gr?hh*.75:hh,YP=KP.map((p,i)=>{const N0=KN[i];let sv=1;for(const j of KM[i])sv=Math.min(sv,dt3(N0,KN[j]));if(sv>.62)return p;const la=.09;let a=la,b=0,c=0,d=la,e=0,f=la,u=0,v=0,w=0;for(const j of[i,...KM[i]]){const q=KN[j],o=KP[j],z=q[0]*(o[0]-p[0])+q[1]*(o[1]-p[1])+q[2]*(o[2]-p[2]);a+=q[0]*q[0];b+=q[0]*q[1];c+=q[0]*q[2];d+=q[1]*q[1];e+=q[1]*q[2];f+=q[2]*q[2];u+=q[0]*z;v+=q[1]*z;w+=q[2]*z}
     const A=d*f-e*e,B=c*e-b*f,C=b*e-c*d,dt=a*A+b*B+c*C;let r=[(A*u+B*v+C*w)/dt,(B*u+(a*f-c*c)*v+(b*c-a*e)*w)/dt,(C*u+(b*c-a*e)*v+(a*d-b*b)*w)/dt];const l=Math.hypot(...r),mx=h1*.75;if(!(l<9))return p;return add3(p,r,l>mx?mx/l:1)});
    // düzlem düzlem ışık: 20 dereceden keskin kırılan yerde köşe ikiye ayrılır
    const FN=[],VF=Array.from({length:n},()=>[]);for(let i=0;i<X.length;i+=3){const[p,q,o]=[YP[X[i]],YP[X[i+1]],YP[X[i+2]]],c=crs(add3(q,p,-1),add3(o,p,-1)),al=Math.hypot(...c);let N1=al>1e-9?[c[0]/al,c[1]/al,c[2]/al]:KN[X[i]];const og=nrm([0,1,2].map(z=>KN[X[i]][z]+KN[X[i+1]][z]+KN[X[i+2]][z]));if(al<h1*h1*.12||dt3(N1,og)<.55)N1=og;FN.push([N1,al]);for(let j=0;j<3;j++)VF[X[i+j]].push(i/3)}
-   const YV=Array.from({length:n},()=>[]);for(let i=0;i<X.length;i++){const v=X[i],N1=FN[i/3|0][0];let g=[0,0,0];for(const o of VF[v])if(dt3(FN[o][0],N1)>.94)g=add3(g,FN[o][0],FN[o][1]+1e-6);g=nrm(g);let z=YV[v].find(q=>dt3(q[0],g)>.985);if(!z){z=[g,pos.length/3];YV[v].push(z);const[zo,ag,w,t,ao]=KA[v],p=YP[v];pos.push(...p);nor.push(...g);dn.push(...KN[v],ao);zon.push(...zo);if(ag){col.push(.62,.12,.17);ek.push(1,.0,0)}else{col.push(mc.r,mc.g,mc.b);ek.push(0,1,0)}for(const q of w){si.push(q[0]);sw.push(q[1]/t)}}ix.push(z[1])}}
+   const YV=Array.from({length:n},()=>[]);for(let i=0;i<X.length;i++){const v=X[i],N1=FN[i/3|0][0];let g=[0,0,0];for(const o of VF[v])if(dt3(FN[o][0],N1)> .5)g=add3(g,FN[o][0],FN[o][1]+1e-6);g=nrm(g);let z=YV[v].find(q=>dt3(q[0],g)>.97);if(!z){z=[g,pos.length/3];YV[v].push(z);const[zo,ag,w,t,ao]=KA[v],p=YP[v];pos.push(...p);nor.push(...g);dn.push(...KN[v],ao);zon.push(...zo);if(ag){col.push(.62,.12,.17);ek.push(1,.0,0)}else{col.push(mc.r,mc.g,mc.b);ek.push(0,1,0)}for(const q of w){si.push(q[0]);sw.push(q[1]/t)}}ix.push(z[1])}}
   const B=this.B,k0=pos.length/3;for(let i=0;i<B.k;i++){si.push(this.E[i],0,0,0);sw.push(1,0,0,0);zon.push(-1,-1,-1,-1);ek.push(this.T[i],this.T[i]===2?0:.8,this.Fl[i])}for(let i=0;i<B.k;i++){const q=B.sn[i*3]==null?B.n:B.sn;dn.push(q[i*3],q[i*3+1],q[i*3+2],1)}for(const v of B.p)pos.push(v);for(const v of B.n)nor.push(v);for(const v of B.c)col.push(v);for(const i of B.i)ix.push(i+k0);
   const G0=new THREE.BufferGeometry(),A=(n,a,k)=>G0.setAttribute(n,new THREE.Float32BufferAttribute(a,k));A('position',pos,3);A('normal',nor,3);A('color',col,3);A('zon',zon,4);A('ek',ek,3);A('dn',dn,4);A('skinWeight',sw,4);G0.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));G0.setIndex(ix);G0.computeBoundingBox();G0.computeBoundingSphere();G0.boundingSphere.radius*=1.5;return G0}
  // yüzeye oturan çizim yaması (göz, ağız)
@@ -95,15 +95,15 @@ vec4 ust(vec4 a,vec3 c,float d){float w=fwidth(d)*.8+1e-5,k=smoothstep(-w,w,d);r
 vec4 goz(vec2 p){vec3 kr=vec3(.07,.05,.1);vec4 o=vec4(kr,0.);float g=1.-uAci;
  if(uBay>.5){float d=min(sg(p,vec2(-.6,.6),vec2(.6,-.6)),sg(p,vec2(-.6,-.6),vec2(.6,.6)));return ust(o,uSt>1.5?cIr:kr,.14-d);}
  if(uAci>.55&&uSt<1.5){float d=min(sg(p,vec2(-.72,.62),vec2(.62,.02)),sg(p,vec2(-.72,-.52),vec2(.62,.02)));o=ust(o,cKp,.34-d);return ust(o,kr,.15-d);}
- float lid=1.35-uKiz*(.62+.52*p.x)-uAci*.7-uAs*(.12+.2*p.x),alt=-1.35+uAci*.75+uKiz*.28;lid=mix(lid,-.35,uKap);alt=mix(alt,-.45,uKap);
+ float lid=1.35-uKiz*(.3+.42*p.x)-uAci*.7-uAs*(.98+.6*p.x),alt=-1.35+uAci*.6+uKiz*.18+uAs*(.72-.12*p.x);lid=mix(lid,-.35,uKap);alt=mix(alt,-.45,uKap);
  vec2 q=uSt<.5?p*vec2(1.12,.93):uSt<1.5?vec2(p.x*.95,p.y*1.18+p.x*.12):vec2(p.x*.92,(p.y+p.x*.3)*1.5);float r=length(q),ic=min(lid-p.y,p.y-alt);
  if(uSt>1.5){vec3 c=mix(vec3(1.),cIr,smoothstep(.1,.75,r));o=ust(o,kr,min(1.12-r,ic+.16));return ust(o,c,min(.86-r,ic));}
- o=ust(o,cKp,min(1.1-r,.6));o=ust(o,kr,min(.985+.13*smoothstep(-.1,.8,p.y+p.x*.3)-r,ic+.15));o=ust(o,vec3(.99,.99,1.),min(.93-r,ic));
- vec2 b=p-uBak*.2-vec2(.06,-.02);float s=uSt<.5?.8:.9,ri=length(b*(uSt<.5?vec2(1.2,.95):vec2(1.1,.95)));vec3 ir=mix(cIr*.38,cIr*1.12,smoothstep(.45,-.7,b.y))*(.86+.2*sin(atan(b.y,b.x)*22.));float m=min(min(s-ri,ic),.9-r);
- o=ust(o,kr,min(m+.07,min(ic,.93-r)));o=ust(o,ir,m);float pr=uSt<.5?.44-length(b*vec2(1.25,.92)):.46-length(b*vec2(3.1-uKiz*.8,.78));o=ust(o,kr,min(pr,m));
- o=ust(o,cIr*1.5+.15,min(min(.26-length((b+vec2(0.,.42))*vec2(.75,1.9)),m),ic));o=ust(o,vec3(1.),min((uSt<.5?.17:.13)-length((b-vec2(-.22,.32))*vec2(1.,.85)),ic));
+ o=ust(o,cKs*.45,min(1.16-r,min(lid+.42-p.y,p.y-alt+.3)));o=ust(o,kr,min(.985+.13*smoothstep(-.1,.8,p.y+p.x*.3)-r,ic+.15));o=ust(o,cIr*.16+.05,min(.93-r,ic));
+ vec2 b=p-uBak*.2-vec2(.06,-.02);float s=uSt<.5?.8:.86,ri=length(b*(uSt<.5?vec2(1.2,.95):vec2(1.1,.95)));vec3 ir=mix(cIr*.34,cIr*1.2+.06,smoothstep(.5,-.55,b.y))*(.86+.2*sin(atan(b.y,b.x)*22.));float m=min(min(s-ri,ic),.9-r);
+ o=ust(o,kr,min(m+.07,min(ic,.93-r)));o=ust(o,ir,m);float pr=uSt<.5?.44-length(b*vec2(1.25,.92)):.46-length(b*vec2(3.6-uKiz*.8,.7));o=ust(o,kr,min(pr,m));
+ o=ust(o,vec3(1.),min((uSt<.5?.12:.1)-length((b-vec2(-.24,.08))*vec2(1.,.85)),ic));
  if(uKap>.8){o=vec4(kr,0.);o=ust(o,cKp,1.1-r);float d=abs(p.y+.12+.3*(1.-p.x*p.x));o=ust(o,kr,min(.11-d,.95-abs(p.x)));}
- float ks=uKiz*g;if(ks>.12){float y=lid+.2;float d=.17*(1.05-abs(p.x)*.35)*min(1.,ks*1.5)-abs(p.y-y);o=ust(o,cKs,min(d,1.2-abs(p.x)));}
+ float ks=0.;if(ks>.12){float y=lid+.2;float d=.17*(1.05-abs(p.x)*.35)*min(1.,ks*1.5)-abs(p.y-y);o=ust(o,cKs,min(d,1.2-abs(p.x)));}
  if(uKirp>.5){for(int i=0;i<2;i++){float f=float(i);o=ust(o,kr,.085-sg(p,vec2(-.72-f*.13,.62-f*.32),vec2(-1.28-f*.06,1.0-f*.42)));}}
  return o;}
 vec4 agiz(vec2 p){vec3 kr=vec3(.1,.05,.09);vec4 o=vec4(kr,0.);float x=p.x,w=1.05,e=clamp(1.-x*x/(w*w),0.,1.),a=uAgz;float yk=mix(mix(.34,-.3,uKiz),-.22,uAci)*x*x+.12;yk+=uAci*.1*sin(x*11.);
