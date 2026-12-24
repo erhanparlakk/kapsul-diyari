@@ -158,7 +158,7 @@ async function fight(o){ // {kind,team,n,name,type,gold,noRun}
  if(res==='kazan'){snd(523,.15,'triangle',.1);setTimeout(()=>snd(659,.15,'triangle',.1),140);setTimeout(()=>snd(784,.35,'triangle',.1),280);for(const x of B.live(0)){const g=VW.g.get(x.c);if(g)play(g,'sevin',1.2)}
   if(o.kind==='vahsi'){caught=await catchPhase(o.team[0],o);if(caught)BU.gold=0;if(o.esik&&caught)caught=o.team[0]}
   if(BU.gold||o.gold){const m=Math.round(BU.gold+(o.gold||0));S.money+=m;S.st.g=(S.st.g||0)+m;await say(`${m} akçe kazandın!`,1.1)}
-  const tk=takiSec(o.kind==='vahsi'?1:o.kind==='egitmen'?1.8:2.6);odulVer({[tk]:1});await say(`Ganimet: ${IT[tk].n}! Çantana koydun.`,1.2)}
+  const tk=takiSec(o.kind==='vahsi'?1:o.kind==='egitmen'?1.8:2.6);odulVer({[tk]:1});await say(`Ganimet: ${IT[tk].n}! Çantana koydun.`,1.2);if(o.kind==='egitmen'&&!window.KULEDE&&R()<.14){odulVer({hrt:1});await say('Rakibin cebinden bir hazine haritası düştü!',1.2)}}
  else if(res==='kaybet'&&!o.soft){const m=Math.min(S.money,Math.round(S.money*.08));S.money-=m;await say(`Yaratıkların tükendi. ${m} akçe düşürdün ve şifa evine taşındın.`,2.2)}
  else if(res==='kac'&&!o.kacak)await say('Güvenle uzaklaştın.',.8);
  const up=BU.ups,learn=BU.learn,evo=S.team.filter(c=>canEvo(c)&&!c.kir);for(const c of evo)await evolve(c);
