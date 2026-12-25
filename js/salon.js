@@ -1,7 +1,7 @@
 // ---------- Arenaların içi: dört savaşçı, dört kapı, sonunda şampiyon ----------
 // Yenilen savaşçılar kayda yazılır: çıkıp iyileşince kalınan kapıdan devam edilir. Rozeti alınmış arenaların kapıları açıktır.
 const slK=c=>c.i<S.b?4:Math.min(4,S.sal[c.i]||0);
-const slKat=(c,k)=>({lv:Math.max(3,Math.round(lerp(c.wild+1,c.lv-1,k/3))),n:clamp(trSize(c.i)-3+k,1,5),tier:.06+c.i/50*.42+k*.02,smart:Math.min(.95,.5+k*.06+c.i*.005),cift:k===2&&c.i%3===1});
+const slKat=(c,k)=>({lv:Math.max(3,Math.round(lerp(c.wild+1,c.lv-1,k/3))),n:3,tier:.06+c.i/50*.42+k*.02,smart:Math.min(.95,.5+k*.06+c.i*.005),cift:k===2&&c.i%3===1});
 const slSav=(c,k)=>{const Q=slKat(c,k),r=rngOf(c.i*131+k*17+5);r();const look=rndHuman(r),L=LIDER.filter(a=>a!==c.lider),ad=L[(c.i*7+k*11+3)%L.length],team=teamFor(c.t,Q.n,Q.lv,Q.tier,r),th=T[c.t];look.shirt=th.c;look.vurgu='#ffd34d';if(k===3)look.scarf='#ffd34d';return{...Q,look,ad,team}};
 const SLN=['Birinci','İkinci','Üçüncü','Dördüncü'],SLG=[
  ['Hoş geldin. Şampiyona giden yol dört kapı. Birincisinin önünde ben duruyorum.','Ayakkabını sildin mi? Güzel. Şimdi dövüşebiliriz.','Buradan içerisi ciddi. Ben değilim ama içerisi ciddi.'],

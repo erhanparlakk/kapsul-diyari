@@ -208,7 +208,7 @@ const LIDER='Asena Bora Ceylan Demir Ekin Ferda Gökçe Hazar İpek Jülide Kaan
 const CS=150,CITY=[];{const r=rngOf(77);for(let i=0;i<50;i++){const row=Math.floor(i/10),q=i%10,col=row%2?9-q:q,t=TK[i%12];
  CITY.push({i,t,n:SEHIR[t][Math.floor(i/12)],x:(col-4.5)*CS+(r()-.5)*44,z:-((row-2)*CS)+(r()-.5)*44,lv:Math.round(6+i*1.76),wild:Math.round(3+i*1.72),lider:LIDER[i]})}
  CITY.push({i:50,t:'psisik',n:'Şampiyonlar Vadisi',x:5.6*CS,z:-2*CS,lv:92,wild:88,lig:true})}
-const trSize=i=>Math.min(6,2+Math.floor(i/9));
+const trSize=()=>6;
 function teamFor(t,n,lv,tier,r){const o=[];for(let k=0;k<n;k++){const last=k===n-1;let rar=clamp(Math.floor(tier*2.2+r()*1.1+(last?.5:0)-.35),0,last&&tier>.75?3:2);const ty=r()<.8||last?t:pick(TK,r);o.push(make(lineOfRar(ty,rar,r),clamp(lv-(last?0:ri(1,2,r)),2,100),r))}return o}
 
 // ---------- Bilmeceler ----------
