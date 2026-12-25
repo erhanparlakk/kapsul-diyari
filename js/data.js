@@ -154,18 +154,20 @@ const parilt=c=>{sinifYuk(c,3);c.p=1;buyut(c,PARC);return c},alfaYap=c=>{sinifYu
 const sonEv=c=>LN[c.l].kadim||c.s>=sonAs(c.l);
 
 // ---------- Yaratık üretimi ----------
-// sınıf (c.sn): her yaratığın kendi gücü. Seviye başına +0..+3 artışın dağılımını belirler; nadirlik yalnızca hangi sınıfın çıkacağını etkiler
-const SNF=[{n:'D',c:'#7c8590',r:[.3,.45,.2,.05],k:1.15},{n:'C',c:'#3f9a4c',r:[.2,.42,.28,.1],k:1.08},{n:'B',c:'#2580d6',r:[.12,.36,.34,.18],k:1},{n:'A',c:'#8b45d0',r:[.07,.26,.38,.29],k:.93},{n:'S',c:'#d9650a',r:[.03,.16,.38,.43],k:.85},{n:'SS',c:'#c9152f',r:[0,.07,.3,.63],k:.77}];
+// sınıf (c.sn): her yaratığın kendi gücü. Seviye başına artışı belirler (r: +0,+1,+2,+3 olasılıkları): SS hep 3, S 2-3, A 2, B 1-2, C 1, D 0-1. e: eski dağılım, yalnızca sınıfsız eski kayıtları tanımak için; nadirlik yalnızca hangi sınıfın çıkacağını etkiler
+const SNF=[{n:'D',c:'#7c8590',r:[.5,.5,0,0],e:[.3,.45,.2,.05],k:1.15},{n:'C',c:'#3f9a4c',r:[0,1,0,0],e:[.2,.42,.28,.1],k:1.08},{n:'B',c:'#2580d6',r:[0,.5,.5,0],e:[.12,.36,.34,.18],k:1},{n:'A',c:'#8b45d0',r:[0,0,1,0],e:[.07,.26,.38,.29],k:.93},{n:'S',c:'#d9650a',r:[0,0,.5,.5],e:[.03,.16,.38,.43],k:.85},{n:'SS',c:'#c9152f',r:[0,0,0,1],e:[0,.07,.3,.63],k:.77}];
 const SNA=[[22,32,27,14,4,1],[5,19,33,28,11,4],[0,5,21,39,25,10],[0,0,5,30,45,20]];
-const snOf=c=>c.sn??2;
+const snOf=c=>c.sn??2,snAr=sn=>{const v=[0,1,2,3].filter(i=>SNF[sn].r[i]);return v.length>1?v.join(' ya da '):''+v[0]};
 const sinifSec=(l,r=R)=>{const a=SNA[LN[l].rar];let x=r()*100;for(let i=0;i<6;i++)if((x-=a[i])<0)return i;return 5};
 const roll=(sn,r)=>{let x=r(),a=SNF[sn].r;for(let i=0;i<4;i++){if((x-=a[i])<0)return i}return 3};
 // bir özelliğin seviye başına beklenen artışı (growOne ile aynı kurallar)
-function beklen(sn,c,i){const a=SNF[sn].r,L=LN[c.l],n=1+(L.rol.includes(i)?1:0)+(c.p||c.a?1:0);let t=0,e=0,o=0;for(let v=0;v<4;v++){t+=a[v];const q=Math.pow(Math.min(1,t),n);e+=(i?v:Math.max(1,v))*(q-o);o=q}return e}
+function beklen(sn,c,i,eski){const a=eski?SNF[sn].e:SNF[sn].r,L=LN[c.l],n=1+(L.rol.includes(i)?1:0)+(c.p||c.a?1:0);let t=0,e=0,o=0;for(let v=0;v<4;v++){t+=a[v];const q=Math.pow(Math.min(1,t),n);e+=(i?v:Math.max(1,v))*(q-o);o=q}return e}
+// o sınıfta doğmuş bir yaratığın bu seviyedeki özelliği. Eski kurallarla büyümüş yaratıklar sınıf yükseltince bunu aşamaz
+const snIdeal=(n,c,i)=>{const L=LN[c.l],B=RAR[L.rar].base+(L.kadim?3:0),q=L.rol.includes(i);return Math.round(((i?B+n-1+(q?3:0)+c.s*4:34+B+(n-2)*2+(q?8:0)+c.s*10)*(c.yumurta?1.15:1)+beklen(n,c,i)*(c.lv-1))*carp(c))};
 // sınıfı yükseltir: geçmiş seviyelerin farkını da özelliklere ekler
-function sinifYuk(c,n){const o=snOf(c);if(n<=o){c.sn=o;return c}const k=carp(c),f=c.st.map((_,i)=>Math.round(((beklen(n,c,i)-beklen(o,c,i))*(c.lv-1)+(n-o)*(i?1:2))*k));c.st=c.st.map((v,i)=>v+f[i]);if(c.hp>0)c.hp+=f[0];c.sn=n;return c}
+function sinifYuk(c,n){const o=snOf(c);if(n<=o){c.sn=o;return c}const k=carp(c),f=c.st.map((_,i)=>Math.round(((beklen(n,c,i)-beklen(o,c,i))*(c.lv-1)+(n-o)*(i?1:2))*k));const h=c.st[0];c.st=c.st.map((v,i)=>Math.max(v,Math.min(v+f[i],snIdeal(n,c,i))));if(c.hp>0)c.hp+=c.st[0]-h;c.sn=n;return c}
 // sınıfı olmayan eski kayıtlar: gerçek özelliklerine en yakın sınıf bulunur, özelliklere dokunulmaz
-function sinifBul(c){if(c.lv<6)return sinifSec(c.l,rngOf((c.u||1)*53+c.l*7));const L=LN[c.l],B=RAR[L.rar].base+(L.kadim?3:0),k=carp(c)*(c.yumurta?1.15:1),x=c.st.reduce((a,b)=>a+b,0)/k-(34+B*6+(L.rol.includes(0)?8:0)+L.rol.filter(i=>i).length*3+2.5+c.s*30);let b=0,m=1e9;for(let s=0;s<6;s++){let e=(s-2)*7;for(let i=0;i<6;i++)e+=beklen(s,c,i)*(c.lv-1);if(Math.abs(e-x)<m){m=Math.abs(e-x);b=s}}return b}
+function sinifBul(c){if(c.lv<6)return sinifSec(c.l,rngOf((c.u||1)*53+c.l*7));const L=LN[c.l],B=RAR[L.rar].base+(L.kadim?3:0),k=carp(c)*(c.yumurta?1.15:1),x=c.st.reduce((a,b)=>a+b,0)/k-(34+B*6+(L.rol.includes(0)?8:0)+L.rol.filter(i=>i).length*3+2.5+c.s*30);let b=0,m=1e9;for(let s=0;s<6;s++){let e=(s-2)*7;for(let i=0;i<6;i++)e+=beklen(s,c,i,1)*(c.lv-1);if(Math.abs(e-x)<m){m=Math.abs(e-x);b=s}}return b}
 // aynı aileden d'yi c'ye katınca oluşacak hâl: yüksek sınıf ve yüksek özellikler geçer
 function aktarHal(c,d){const y={...c,st:[...c.st]};sinifYuk(y,Math.max(snOf(c),snOf(d)));y.st=y.st.map((v,i)=>Math.max(v,Math.round(d.st[i]/carp(d)*carp(c))));return y}
 const stageFor=(l,lv)=>{if(LN[l].kadim)return 0;let s=0;const E=RAR[LN[l].rar].evo;while(s<sonAs(l)&&lv>=E[s])s++;return s};
