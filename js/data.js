@@ -117,7 +117,7 @@ const IT={
  can2:{n:'Büyük iksir',d:'120 can doldurur.',f:140,heal:120,c:'#c42f8c',r:8},
  can3:{n:'Tam iksir',d:'Canı tamamen doldurur.',f:420,heal:9999,c:'#7a2fc4',r:20},
  diri:{n:'Diriltici',d:'Bayılan yaratığı yarı canla kaldırır.',f:260,rev:.5,c:'#f0a81c',r:3},
- guc:{n:'Bilgelik taşı',d:'Bir yaratığa 1 seviye atlatır.',f:0,lvl:1,c:'#2bb3a3',r:99},
+ guc:{n:'Bilgelik taşı',d:'Bir yaratığa 1 seviye atlatır. Sıradaki şampiyonun seviyesine kadar kullanılır.',f:0,lvl:1,c:'#2bb3a3',r:99},
  alfa:{n:'Alfa taşı',d:'Son evrimindeki bir yaratığı kalıcı olarak alfa hâline dönüştürür.',f:60000,alfa:1,c:'#ffb52e',r:20},
  // takılar: her yaratık bir tane takar. w: çıkma ağırlığı, sat: satış
  t_xp:{n:'Tecrübe boncuğu',d:'Takan yaratık dövüşlerden 1,5 kat tecrübe kazanır.',tk:1,xp:1.5,c:'#3fbf6b',w:9,sat:220},
@@ -195,7 +195,10 @@ function make(l,lv,r=R,sn){const L=LN[l],B=RAR[L.rar].base+(L.kadim?3:0);if(sn==
  for(let i=1;i<6;i++)c.st[i]=B+sn-2+ri(-1,2,r)+(L.rol.includes(i)?3:0);if(L.rol.includes(0))c.st[0]+=8;
  newSkills(c);while(c.lv<lv){c.lv++;growOne(c,r);newSkills(c);const s=stageFor(l,c.lv);if(s>c.s){c.s=s;evoBonus(c)}}
  c.sk=bestSix(c);c.hp=c.st[0];return derinle(c,r===R?R:rngOf(l*131+lv*17+7))}
-const xpNeed=l=>15+l*12, xpGain=(e,lv,tr)=>Math.round((8+e.lv*4)*(tr===true?1.5:tr||1)*(1+LN[e.l].rar*.15)*clamp(1+(e.lv-lv)*.13,.12,2.6));
+// Tecrübe: hız XPK ile ayarlanır. Takım, sıradaki şampiyonun seviyesine gelince yavaşlar ve birkaç seviye üstünde neredeyse durur;
+// yeni rozet sınırı yükseltir. Geride kalan yaratık güçlü rakipten çok daha fazla kazanıp takıma yetişir
+const XPK=.62,svSinir=()=>S.b>=50?100:sampSv(CITY[S.b]),svFren=lv=>{const u=lv-svSinir();return S.b>=50||u<-1?1:u<0?.7:Math.max(.01,.45*Math.pow(.4,u))};
+const xpNeed=l=>15+l*12, xpGain=(e,lv,tr)=>{const f=e.lv-lv;return XPK*(8+e.lv*4)*(tr===true?1.4:tr||1)*(1+LN[e.l].rar*.12)*(f>=0?Math.min(2.4,1+f*.12):Math.max(.04,Math.pow(.8,-f)))};
 function addXp(c,x){const ev=[];if(c.lv>=100)return ev;c.xp+=x;
  while(c.lv<100&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;const g=growOne(c);if(c.hp>0)c.hp+=g.g[0];const n=newSkills(c);ev.push({lv:c.lv,g:g.g,sg:g.sg,n})}
  if(c.lv>=100)c.xp=0;return ev}
@@ -217,7 +220,7 @@ const CS=150,CITY=[];{const r=rngOf(77);for(let i=0;i<50;i++){const row=Math.flo
 const trSize=()=>6;
 // Rakipler ilk bölgelerde olduğu gibi kalır, seviye ilerledikçe sınıfları yükselir ve güç nişanı takarlar.
 // zr: 0-1+ arası sertlik (yol eğitmeni ve kule .55, arena savaşçısı .7-.9, lig .7, şampiyon 1)
-const ZK={bas:12,sn:4,son:1,gt:1.1,sev:2.4},zorSv=lv=>Math.pow(clamp((lv-ZK.bas)/80,0,1),.45);
+const ZK={bas:12,sn:3.3,son:.7,gt:1.1,sev:2.4},zorSv=lv=>Math.pow(clamp((lv-ZK.bas)/80,0,1),.45);
 const sampSv=c=>Math.min(100,c.lv+Math.round(zorSv(c.lv)*ZK.sev));
 // şampiyon kadrosu: 6 yaratık, ilerledikçe daha nadir ve arka sıradakiler de şampiyonun seviyesine yakın
 const sampTakim=(c,r)=>teamFor(c.t,trSize(c.i),c.lv,Math.min(.66,.12+c.i/50*.45+zorSv(c.lv)*.2),r,1);
