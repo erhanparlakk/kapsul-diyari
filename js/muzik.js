@@ -6,7 +6,7 @@ const TEMA={
  elektrik:[64,'dor',112,[0,3,0,6],'kare','arp',1],zehir:[58,'kur',86,[0,1,0,3],'saz','tel',0],buz:[69,'min',76,[0,5,2,6],'can','arp',0],psisik:[61,'lid',80,[0,1,5,4],'can','arp',0],
  hayalet:[57,'min',72,[0,5,3,4],'can','ped',0],bocek:[65,'mix',108,[0,6,3,0],'saz','arp',1],kaya:[55,'dor',88,[0,3,6,0],'saz','tel',1],dovus:[59,'min',110,[0,6,5,6],'flut','tel',1],
  vahsi:[57,'min',148,[0,5,6,0],'kare','kos',2],egitmen:[62,'dor',156,[0,3,6,4],'kare','kos',2],patron:[52,'hic',164,[0,1,0,6],'kare','kos',3],
- ev:[62,'maj',82,[0,3,4,0],'saz','arp',0],sifa:[65,'lid',78,[0,4,5,3],'can','arp',0],market:[67,'mix',104,[0,3,6,0],'flut','tel',1],kule:[54,'dor',118,[0,5,3,6],'kare','arp',1],
+ ev:[62,'maj',82,[0,3,4,0],'saz','arp',0],sifa:[65,'lid',78,[0,4,5,3],'can','arp',0],market:[67,'mix',104,[0,3,6,0],'flut','tel',1],kule:[54,'dor',118,[0,5,3,6],'kare','arp',1],arena:[57,'dor',128,[0,3,5,6],'kare','kos',2],
  gok:[67,'maj',126,[0,4,5,3],'flut','arp',1],kamp:[60,'maj',68,[0,3,0,4],'saz','tel',0],ciftlik:[67,'maj',94,[0,3,4,0],'flut','tel',1],magara:[50,'kur',70,[0,1,0,5],'can','ped',0],yaris:[64,'mix',152,[0,6,3,4],'saz','kos',2]};
 const hz_=m=>440*Math.pow(2,(m-69)/12);
 const BST={};

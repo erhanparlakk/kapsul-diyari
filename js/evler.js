@@ -28,7 +28,7 @@ const evYar=(E,l,s,v,x,z,r,boy=1)=>{const g=creature(l,s,TOON,v),h=Math.max((g.b
 const evIs=(E,m,x,z,y=2.75)=>{m.position.set(x,y,z);m.y0=y;E.g.add(m);E.is.push(m);return m};
 function evSil(){if(!EV)return;const g=EV.g;EVS.remove(g);g.traverse(o=>{if(o.isSprite){o.material.map&&o.material.map.dispose();o.material.dispose()}else if(o.geometry&&!EV.yar.some(y=>{let q=o;while(q){if(q===y.g)return 1;q=q.parent}}))o.geometry.dispose()})}
 function evAc(tip,c,o={}){if(UCK||YRS)return;evSahne();if(!EV){if(BIN)binDegisSes();const a=o.a;evT={r:a?a.yon||0:0}}else evSil();
- while(WILD.length)killW(0);const b=new Bld(),E={tip,c,g:new THREE.Group(),b,cl:[],kt:[],ac:[],kis:[],yar:[],is:[],upd:[],w:8,d:7,i:o.i,k:o.k||0};EV=E;({ev:odaEv,sifa:odaSifa,market:odaMarket,kule:odaKule})[tip](E,c,o);const m=b.mesh();kontur(m);E.g.add(m);EVS.add(E.g);
+ while(WILD.length)killW(0);EVI.position.set(5,11,8);EVI.target.position.set(0,0,0);EVI.target.updateMatrixWorld();const b=new Bld(),E={tip,c,g:new THREE.Group(),b,cl:[],kt:[],ac:[],kis:[],yar:[],is:[],upd:[],w:8,d:7,i:o.i,k:o.k||0};EV=E;({ev:odaEv,sifa:odaSifa,market:odaMarket,kule:odaKule,arena:odaArena})[tip](E,c,o);const m=b.mesh();kontur(m);E.g.add(m);EVS.add(E.g);
  E.x=0;E.z=E.d/2-1.25;E.r=Math.PI;E.v=0;E.yen=1;scene.remove(P.g);EVS.add(P.g);EVI.castShadow=!!S.opt.golge;P.v=0;near=null;film.joy();document.body.classList.add('evde');flash('#0d1420',1);noise(.12,.1,500);snd(220,.12,'sine',.08,170);tH=0;evDunya(1/60,TT)}
 function evCik(){if(!EV)return;evSil();EV=null;EVS.remove(P.g);scene.add(P.g);document.body.classList.remove('evde');P.v=0;P.r=evT.r;CM.yaw=evT.r+Math.PI;P.y=gY(P.x,P.z);cam.L=null;cam.position.set(P.x+Math.sin(P.r)*6,P.y+4,P.z+Math.cos(P.r)*6);near=null;grace=Math.max(grace,2);flash('#0d1420',1);noise(.1,.08,420);tH=0;save()}
 // ---------- odanın döngüsü ----------
@@ -42,7 +42,7 @@ function evDunya(dt,t){const E=EV;S.tod=(S.tod+dt/520)%1;const free=mode==='duny
  // kapıdan yürüyerek çıkış
  if(free&&E.z>E.d/2-.25&&Math.abs(E.x)<.95&&iz>.5){evCik();return}
  if((tSv-=dt)<0){tSv=20;save()}
- const D=clamp(CM.z,5,11)*.95*(E.uz||1),dar=innerWidth<innerHeight?1:.8,X=clamp(E.x*.8,-E.w/2+1.6,E.w/2-1.6),cp=new V3(X,2.2+D*.5*dar,E.z+D*.86*dar),cl=new V3(X,1.05,E.z-1.5),k=E.yen?1:1-Math.exp(-dt*7);if(E.yen){E.yen=0;cam.L=cl.clone()}cam.position.lerp(cp,k);cam.L.lerp(cl,k);const sh=EVF.sh||0;cam.position.x+=(R()-.5)*sh;cam.lookAt(cam.L)}
+ const D=clamp(CM.z,5,11)*.95*(E.uz||1),dar=innerWidth<innerHeight?1:.8,X=clamp(E.x*.8,-E.w/2+1.6,E.w/2-1.6),oz=E.odak??E.z,cp=new V3(X,2.2+D*.5*dar,oz+D*.86*dar),cl=new V3(X,1.05,oz-1.5),k=E.yen?1:1-Math.exp(-dt*7);if(E.yen){E.yen=0;cam.L=cl.clone()}cam.position.lerp(cp,k);cam.L.lerp(cl,k);const sh=EVF.sh||0;cam.position.x+=(R()-.5)*sh;cam.lookAt(cam.L)}
 // ---------- evler ----------
 const EVK='Hatice Teyze,Meral Abla,Gülsüm Nine,Naciye Hanım,Aysel,Pakize Hala,Zehra,Nurten Teyze,Sevda,Feride,Mualla Hanım,Rüya'.split(','),EVE='Rıfkı Amca,Osman Dede,Kadir,Şevket Usta,İlyas,Hüsnü Bey,Yunus,Barış,Cevdet Amca,Tahsin,Nejat Bey,Süleyman Dede'.split(',');
 const evGid=(c,i)=>1000+c*20+i;
