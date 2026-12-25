@@ -1,8 +1,8 @@
 // ---------- Arenaların içi: dört savaşçı, dört kapı, sonunda şampiyon ----------
 // Yenilen savaşçılar kayda yazılır: çıkıp iyileşince kalınan kapıdan devam edilir. Rozeti alınmış arenaların kapıları açıktır.
 const slK=c=>c.i<S.b?4:Math.min(4,S.sal[c.i]||0);
-const slKat=(c,k)=>({lv:Math.max(3,Math.round(lerp(c.wild+1,c.lv-1,k/3))),n:3,tier:.06+c.i/50*.42+k*.02,smart:Math.min(.95,.5+k*.06+c.i*.005),cift:k===2&&c.i%3===1});
-const slSav=(c,k)=>{const Q=slKat(c,k),r=rngOf(c.i*131+k*17+5);r();const look=rndHuman(r),L=LIDER.filter(a=>a!==c.lider),ad=L[(c.i*7+k*11+3)%L.length],team=teamFor(c.t,Q.n,Q.lv,Q.tier,r),th=T[c.t];look.shirt=th.c;look.vurgu='#ffd34d';if(k===3)look.scarf='#ffd34d';return{...Q,look,ad,team}};
+const slKat=(c,k)=>({lv:Math.max(3,Math.round(lerp(c.wild+1,c.lv-1,k/3))),n:3,tier:.06+c.i/50*.42+k*.02+zorSv(c.lv)*.12,smart:Math.min(.95,.5+k*.06+c.i*.005),cift:k===2&&c.i%3===1});
+const slSav=(c,k)=>{const Q=slKat(c,k),r=rngOf(c.i*131+k*17+5);r();const look=rndHuman(r),L=LIDER.filter(a=>a!==c.lider),ad=L[(c.i*7+k*11+3)%L.length],team=teamFor(c.t,Q.n,Q.lv,Q.tier,r,.7+k*.07),th=T[c.t];look.shirt=th.c;look.vurgu='#ffd34d';if(k===3)look.scarf='#ffd34d';return{...Q,look,ad,team}};
 const SLN=['Birinci','İkinci','Üçüncü','Dördüncü'],SLG=[
  ['Hoş geldin. Şampiyona giden yol dört kapı. Birincisinin önünde ben duruyorum.','Ayakkabını sildin mi? Güzel. Şimdi dövüşebiliriz.','Buradan içerisi ciddi. Ben değilim ama içerisi ciddi.'],
  ['İlk kapıyı açan çok olur. İkincisinin eşiği daha aşınmamış, bak.','Öndeki arkadaş seni yordu mu? Umarım yormuştur.','Sesini duydum, hazırlandım. Biraz da korktum. Geçti.'],
@@ -50,7 +50,7 @@ function odaArena(E,c){const b=E.b,th=T[c.t],r=rngOf(c.i*61+13),w=E.w=SLEN,d=E.d
  // şampiyonun kürsüsü
  b.add(G.drum,'#ffd34d',0,.05,zs+2.7,3.1,.1,2.4);b.add(G.drum,koyu,0,.09,zs+2.7,2.9,.1,2.2);b.add(G.drum,ac1,0,.13,zs+2.7,1.3,.06,1);b.add(G.box,renk(th.c,'#2a2438',.4),0,2.2,zs+.08,3.4,3.1,.1);b.add(G.box,'#ffd34d',0,3.76,zs+.1,3.6,.1,.16);b.add(G.oct,ac1,0,2.45,zs+.2,.7,.95,.12);b.add(G.oct,th.c,0,2.45,zs+.28,.5,.7,.1);
  b.two(s=>{b.add(G.cyl,'#f6f0e6',s*2.15,1.8,zs+.5,.24,3.6,.24);b.add(G.drum,'#ffd34d',s*2.15,3.55,zs+.5,.36,.2,.36);b.add(G.drum,'#ffd34d',s*2.15,.15,zs+.5,.38,.3,.38);E.cl.push([s*2.15,zs+.5,.4])});
- const lr=rngOf(c.i*97+31);lr();const ll=rndHuman(lr);Object.assign(ll,{ust:'palto',shirt:renk(th.c,'#1b1a2a',.35),ic:th.c,vurgu:'#ffd34d',scarf:'#ffd34d'});const lz=zs+2.5,lk=evKis(E,ll,0,lz,0),kad=teamFor(c.t,trSize(c.i),c.lv,.12+c.i/50*.52,rngOf(c.i*7+3)),yl=kad[kad.length-1];lk.g.position.y=.14;evYar(E,yl.l,yl.s,vr(yl),2.35,lz+.5,-.4,2.1);E.cl.push([2.35,lz+.5,.85]);const lm=evIs(E,mark('★','#ffd34d'),0,lz,2.95);E.upd.push(()=>lm.visible=c.i>=S.b);
+ const lr=rngOf(c.i*97+31);lr();const ll=rndHuman(lr);Object.assign(ll,{ust:'palto',shirt:renk(th.c,'#1b1a2a',.35),ic:th.c,vurgu:'#ffd34d',scarf:'#ffd34d'});const lz=zs+2.5,lk=evKis(E,ll,0,lz,0),kad=sampTakim(c,rngOf(c.i*7+3)),yl=kad[kad.length-1];lk.g.position.y=.14;evYar(E,yl.l,yl.s,vr(yl),2.35,lz+.5,-.4,2.1);E.cl.push([2.35,lz+.5,.85]);const lm=evIs(E,mark('★','#ffd34d'),0,lz,2.95);E.upd.push(()=>lm.visible=c.i>=S.b);
  {const l=label(`Şampiyon ${c.lider}`,'#fff','#a8303a',.42);l.position.set(0,3.95,zs+.4);E.g.add(l)}
  E.ac.push({x:0,z:lz+.9,r:2.1,on:()=>K0>3,n:()=>c.i<S.b?'Rövanş iste':'Şampiyona meydan oku',f:()=>busy(async()=>{lk.bak=1;try{await arena(c)}finally{lk.bak=0;adY()}})});
  // ışık oyuncuyla yürür
@@ -67,4 +67,4 @@ async function slDov(E,c,k,Q,Kp,yaz){const kis=Kp.kis;kis.bak=1;try{
  E.odak=Kp.zk+2.6;Kp.ac();yaz();noise(.9,.16,260);snd(98,.9,'sawtooth',.05,70);await sleep(.9);[392,523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.28,'triangle',.11),i*110));EVF.burst(new V3(0,1.6,Kp.zk+.3),36,{c:['#ffd34d','#fff',T[c.t].c],s:.1,g:3},4,3);await sleep(.8);E.odak=null;
  if(k%2)odulVer({[c.i<15?'can1':c.i<30?'can2':'can3']:1});toast(k<3?`${k+1}. kapı açıldı! Sırada ${SLN[k+1].toLocaleLowerCase('tr')} savaşçı var.`:'Son kapı açıldı! Çeşmeden iç, sonra şampiyonun karşısına çık.',4200)}
 async function slSoh(E,c,k,Q,kis){kis.bak=1;const id='sl'+(c.i*4+k),din=Date.now()-(S.tr[id]||0)<24e4;try{if(await alt(Q.ad,din?'Yaratıklarım soluklansın, birazdan yine dövüşürüz.':c.i<S.b?'Rozeti aldın, hâlâ geliyorsun. Bunu saygı sayıyorum. Bir antrenman dövüşü?':'Kapı açık, yolun açık. İstersen bir antrenman dövüşü yaparız.',din?undefined:['Dövüşelim','Sonra'])||din)return}finally{kis.bak=0}
- if(!alive()){toast('Ayakta yaratığın yok.');return}const x=await fight({kind:'egitmen',team:teamFor(c.t,Q.n,Q.lv,Q.tier,R),name:Q.ad,type:c.t,soft:1,noRun:1,smart:Q.smart,hava:'acik',gold:30+c.i*10});if(x==='kazan')S.tr[id]=Date.now();else{S.heal=c.i;goHeal()}save()}
+ if(!alive()){toast('Ayakta yaratığın yok.');return}const x=await fight({kind:'egitmen',team:teamFor(c.t,Q.n,Q.lv,Q.tier,R,.7+k*.07),name:Q.ad,type:c.t,soft:1,noRun:1,smart:Q.smart,hava:'acik',gold:30+c.i*10});if(x==='kazan')S.tr[id]=Date.now();else{S.heal=c.i;goHeal()}save()}

@@ -211,7 +211,14 @@ const CS=150,CITY=[];{const r=rngOf(77);for(let i=0;i<50;i++){const row=Math.flo
  CITY.push({i,t,n:SEHIR[t][Math.floor(i/12)],x:(col-4.5)*CS+(r()-.5)*44,z:-((row-2)*CS)+(r()-.5)*44,lv:Math.round(6+i*1.76),wild:Math.round(3+i*1.72),lider:LIDER[i]})}
  CITY.push({i:50,t:'psisik',n:'Şampiyonlar Vadisi',x:5.6*CS,z:-2*CS,lv:92,wild:88,lig:true})}
 const trSize=()=>6;
-function teamFor(t,n,lv,tier,r){const o=[];for(let k=0;k<n;k++){const last=k===n-1;let rar=clamp(Math.floor(tier*2.2+r()*1.1+(last?.5:0)-.35),0,last&&tier>.75?3:2);const ty=r()<.8||last?t:pick(TK,r);o.push(make(lineOfRar(ty,rar,r),clamp(lv-(last?0:ri(1,2,r)),2,100),r))}return o}
+// Rakipler ilk bölgelerde olduğu gibi kalır, seviye ilerledikçe sınıfları yükselir ve güç nişanı takarlar.
+// zr: 0-1+ arası sertlik (yol eğitmeni ve kule .55, arena savaşçısı .7-.9, lig .7, şampiyon 1)
+const ZK={bas:12,sn:4,son:1,gt:1.1,sev:2.4},zorSv=lv=>Math.pow(clamp((lv-ZK.bas)/80,0,1),.45);
+const sampSv=c=>Math.min(100,c.lv+Math.round(zorSv(c.lv)*ZK.sev));
+// şampiyon kadrosu: 6 yaratık, ilerledikçe daha nadir ve arka sıradakiler de şampiyonun seviyesine yakın
+const sampTakim=(c,r)=>teamFor(c.t,trSize(c.i),c.lv,Math.min(.66,.12+c.i/50*.45+zorSv(c.lv)*.2),r,1);
+function guclen(o,g,r){o.forEach((c,k)=>{const n=Math.min(5,Math.floor(g*(ZK.sn+(k===o.length-1?ZK.son:0))+r()*.99*Math.min(1,g*4))),t=r();sinifYuk(c,n);if(!c.gt&&t<g*ZK.gt)c.gt='g_'+LN[c.l].t});return o}
+function teamFor(t,n,lv,tier,r,zr=.55){const o=[],g=zorSv(lv)*zr;for(let k=0;k<n;k++){const last=k===n-1;let rar=clamp(Math.floor(tier*2.2+r()*1.1+(last?.5:0)-.35),0,last&&tier>.75?3:2);const ty=r()<.8||last?t:pick(TK,r);o.push(make(lineOfRar(ty,rar,r),clamp(lv-(last?0:Math.round(ri(1,2,r)*(1-g)))+Math.round(g*ZK.sev),2,100),r))}return guclen(o,g,r)}
 
 // ---------- Bilmeceler ----------
 const BILMECE=[
