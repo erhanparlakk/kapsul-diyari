@@ -54,11 +54,13 @@ function kayitOnar(o){const say=v=>typeof v==='number'&&isFinite(v),tam=(v,m)=>N
   if(c.ct&&!TK.includes(c.ct))delete c.ct;for(const q of['tk','gt'])if(c[q]&&!Object.hasOwn(IT,c[q]))delete c[q];return true};
  o.team=o.team.filter(y);o.pc=o.pc.filter(y);if(o.team.length>6)o.pc.push(...o.team.splice(6));if(!o.team.length&&o.pc.length)o.team.push(o.pc.shift());return o.team.length?o:null}
 async function kayitCoz(k){KYN='kod';let s;try{k=String(k||'').replace(/[\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/g,'').trim();if(!k){KYN='bos';return null}if(k.length>8e6)return null;
+ // S.bil anahtarlarında '>' olur (su>ates), o yüzden anahtarlarda '>' serbesttir
  // kod bir mesajın içinde, satırlara bölünmüş ya da tiresi değişmiş olabilir
+ if(/^H4sI/.test(k))k='KDK1-'+k;
  const m=/KDK([01])\s*[-\u2010-\u2015\u2212]*\s*([A-Za-z0-9+/\s]+={0,2})/i.exec(k);
  if(m){KYN='eksik';const u=Uint8Array.from(atob(m[2].replace(/\s/g,'')),c=>c.charCodeAt(0));s=m[1]==='1'?await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(u)}
- else if(k[0]==='{')s=k;else return null;
- if(s.length>3e7)return null;const tz=/[<>&"'`]/g,o=JSON.parse(s,(k,v)=>/[<>&"'`]/.test(k)?undefined:typeof v==='string'?v.replace(tz,''):v);
+ else if(k[0]==='{')s=k;else{if(/[A-Za-z0-9+/]{80}/.test(k.replace(/\s/g,'')))KYN='eksik';return null}
+ if(s.length>3e7)return null;const tz=/[<>&"'`]/g,o=JSON.parse(s,(k,v)=>/[<&"'`]/.test(k)?undefined:typeof v==='string'?v.replace(tz,''):v);
  KYN='oyun';const r=kayitOnar(o);if(!r)return null;fixS(JSON.parse(JSON.stringify(r)));return r}catch(e){return null}}
 async function kayitKoy(o){if(mode!=='baslik')save(true);await yedekle('Yüklemeden önce');KITLI=1;o.t=Math.max(Date.now(),SONT+1);const s=JSON.stringify(o);let ok=0;try{localStorage.setItem(KEY,s);ok=1}catch(e){}try{await VT.koy('son',{t:o.t,s});ok=1}catch(e){}if(!ok){KITLI=0;toast('Kayıt yüklenemedi, bu tarayıcı kayda izin vermiyor.',5000);return}location.reload()}
 async function kayitSil(){await yedekle('Baştan başlamadan önce');KITLI=1;clearTimeout(vtS);try{localStorage.removeItem(KEY)}catch(e){}await VT.sil('son').catch(()=>{})}
