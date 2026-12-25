@@ -200,6 +200,10 @@ function addXp(c,x){const ev=[];if(c.lv>=100)return ev;c.xp+=x;
  while(c.lv<100&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;const g=growOne(c);if(c.hp>0)c.hp+=g.g[0];const n=newSkills(c);ev.push({lv:c.lv,g:g.g,sg:g.sg,n})}
  if(c.lv>=100)c.xp=0;return ev}
 const canEvo=c=>stageFor(c.l,c.lv)>c.s;
+// sıradaki evrim seviyesi; son evrim ve kadimlerde null
+const evSev=c=>sonEv(c)?null:RAR[LN[c.l].rar].evo[c.s],
+ evYaz=c=>{const n=evSev(c);return n==null?LN[c.l].kadim?'Evrim geçirmez':'Son evrim':canEvo(c)?'Evrime hazır':`Evrim: Sv ${n}`},
+ evRoz=c=>`<i class="evs ${evSev(c)==null?'':canEvo(c)?'haz':'var'}">${evYaz(c)}</i>`;
 const goldFor=e=>Math.round((12+e.lv*4.2)*RAR[LN[e.l].rar].gold);
 function pickRar(r=R,cap=3){let x=r()*100;for(let i=3;i>=0;i--){if(x<RAR[i].w)return Math.min(i,cap);x-=RAR[i].w}return 0}
 const lineOfRar=(t,rar,r=R)=>{const a=byType[t].filter(l=>l.rar===rar);return pick(a.length?a:byType[t],r).id};
