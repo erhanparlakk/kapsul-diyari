@@ -78,7 +78,7 @@ function world(dt,t){S.tod=(S.tod+dt/520)%1;const free=mode==='dunya'&&!SH&&!DQ&
  const[c,cd]=cityAt(P.x,P.z);cur=c;curT=c.t;
  if((tS-=dt)<0){tS=.12;streams();updChunks(P.x,P.z)}
  if((tH-=dt)<0){tH=.2;near=mode==='dunya'&&!film.on?findNear():null;const A=$('#act');A.textContent=near?near.n:'';A.className=near?'on':'';const tg=targets()[0];$('#yer').innerHTML=`<b>${cd<38?c.n:c.n+' yöresi'}</b><span>${T[c.t].n} bölgesi · Sv ${c.wild} · ${saat()}${havaSimdi()!=='acik'?' · '+HAVA[havaSimdi()].n:''}</span>`;if(tg){const d=Math.hypot(tg.x-P.x,tg.z-P.z);$('#hdt').textContent=d<20?tg.ad+': buradasın':`${tg.ad}: ${tg.n}, ${Math.round(d)} m`;const a=Math.atan2(tg.x-P.x,tg.z-P.z)-CM.yaw;$('#ok').style.transform=`rotate(${-a}rad)`}$('#hdf').style.display=tg?'':'none';
-  if(cd<30&&!S.vis.includes(c.i)&&mode==='dunya'){S.vis.push(c.i);const e=$('#bolum');e.innerHTML=`<span>${c.lig?'Son durak':c.i+1+'. şehir'}</span><b>${c.n}</b>`;e.className='on';setTimeout(()=>e.className='',2600);save()}if(cd<30&&mode==='dunya')questEv('sehir',c.i)}
+  if(cd<30&&!S.vis.includes(c.i)&&mode==='dunya'){S.vis.push(c.i);toast(`${c.lig?'Son durak':c.i+1+'. şehir'}<br><b style="font-size:17px">${c.n}</b>`,3200);save()}if(cd<30&&mode==='dunya')questEv('sehir',c.i)}
  evrimBak(dt);if((tSv-=dt)<0){tSv=20;save()}
  // yabani yaratıklar: dolaşır, otlar, oyuncuyu fark eder
  grace-=dt;if(mode==='dunya'&&!film.on){if(!YRS&&WILD.length<(akinda(P.x,P.z)?12:9)&&R()<dt*2.6)spawnWild()}

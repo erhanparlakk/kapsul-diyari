@@ -13,7 +13,7 @@ let thR=null;function thTick(){for(let n=0;n<2&&TQ.length;n++){const k=TQ.shift(
   thR.b2.width=thR.b2.height=448;const y2=thR.b2.getContext('2d'),im=y2.createImageData(448,448);for(let y=0;y<448;y++)im.data.set(thR.b.subarray((447-y)*1792,(448-y)*1792),y*1792);y2.putImageData(im,0,0);const x=thR.cv.getContext('2d');x.clearRect(0,0,192,192);x.imageSmoothingQuality='high';x.drawImage(thR.b2,0,0,192,192);TH.set(k,thR.cv.toDataURL());if(TH.size>260)TH.delete(TH.keys().next().value)}
   document.querySelectorAll(`[data-th="${k}"]`).forEach(e=>e.src=TH.get(k))}}
 // ---------- Pencereler ----------
-const toast=(h,ms=2800)=>{const e=document.createElement('div');e.className='toast';e.innerHTML=h;$('#toasts').append(e);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>e.remove(),ms)};
+const toast=(h,ms=2800)=>{const e=document.createElement('div');e.className='toast';e.innerHTML=h;$('#toasts').append(e);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>{e.classList.add('git');setTimeout(()=>e.remove(),360)},ms)};
 let SH=null;function sheet(title,html,h,cls=''){const e=$('#sheet');if(SH&&SH.done)SH.done();else $('#toasts').innerHTML='';$('#stt').textContent=title;const b=$('#sbd');b.innerHTML=html;b.scrollTop=0;e.className='on '+cls;if(film.joy)film.joy();return new Promise(done=>{SH={h,done:()=>{SH=null;done()}};b.onclick=ev=>{const a=ev.target.closest('[data-a]');if(a&&SH&&SH.h){snd(560,.05);SH.h(a.dataset.a,a.dataset.v,a)}}})}
 const reSheet=html=>{const b=$('#sbd'),t=b.scrollTop;b.innerHTML=html;b.scrollTop=t};
 function closeSheet(){$('#sheet').className='';const s=SH;if(s)s.done()}
