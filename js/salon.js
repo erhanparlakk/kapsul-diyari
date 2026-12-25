@@ -60,11 +60,11 @@ async function slDov(E,c,k,Q,Kp,yaz){const kis=Kp.kis;kis.bak=1;try{
   if(c.i>S.b){await alt(Q.ad,`Hevesini sevdim ama yolun sırası var. Önce ${CITY[S.b].n} arenasının şampiyonunu yen, sonra bu kapılar sana da açılır.`);return}
   if(await alt(Q.ad,`${SLG[k][c.i%3]} (${Q.n} yaratık, yaklaşık ${Q.lv}. seviye${Q.cift?', ikili dövüş':''})`,['Dövüşelim','Biraz bekle']))return}finally{kis.bak=0}
  if(!alive()){toast('Ayakta yaratığın yok. Şifa evine uğra, kapılar açık kalır.');return}
- const cift=Q.cift&&Q.n>1&&S.team.filter(x=>x.hp>0).length>1,x=await fight({kind:'egitmen',team:slSav(c,k).team,n:cift?2:1,name:`${SLN[k]} savaşçı ${Q.ad}`,type:c.t,soft:1,noRun:1,smart:Q.smart,hava:'acik',gold:60+c.i*22+k*(12+c.i*3)});
+ const cift=Q.cift&&Q.n>1&&S.team.filter(x=>x.hp>0).length>1,x=await fight({kind:'egitmen',team:slSav(c,k).team,n:cift?2:1,name:`${SLN[k]} savaşçı ${Q.ad}`,type:c.t,soft:1,salon:1,noRun:1,smart:Q.smart,hava:'acik',gold:60+c.i*22+k*(12+c.i*3)});
  if(x!=='kazan'){await dlg('Bu kapı şimdilik kapalı',`<p>${Q.ad} seni durdurdu.${k?` Açtığın ${k} kapı açık kalıyor, kaldığın yerden devam edersin.`:''}</p>`,['Şifa evine git']);S.heal=c.i;goHeal();return}
  S.sal[c.i]=k+1;S.st.sal=(S.st.sal||0)+1;save();await alt(Q.ad,SLY[k]);
  // kapı açılırken kamera kapıya döner
  E.odak=Kp.zk+2.6;Kp.ac();yaz();noise(.9,.16,260);snd(98,.9,'sawtooth',.05,70);await sleep(.9);[392,523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.28,'triangle',.11),i*110));EVF.burst(new V3(0,1.6,Kp.zk+.3),36,{c:['#ffd34d','#fff',T[c.t].c],s:.1,g:3},4,3);await sleep(.8);E.odak=null;
  if(k%2)odulVer({[c.i<15?'can1':c.i<30?'can2':'can3']:1});toast(k<3?`${k+1}. kapı açıldı! Sırada ${SLN[k+1].toLocaleLowerCase('tr')} savaşçı var.`:'Son kapı açıldı! Çeşmeden iç, sonra şampiyonun karşısına çık.',4200)}
 async function slSoh(E,c,k,Q,kis){kis.bak=1;const id='sl'+(c.i*4+k),din=Date.now()-(S.tr[id]||0)<24e4;try{if(await alt(Q.ad,din?'Yaratıklarım soluklansın, birazdan yine dövüşürüz.':c.i<S.b?'Rozeti aldın, hâlâ geliyorsun. Bunu saygı sayıyorum. Bir antrenman dövüşü?':'Kapı açık, yolun açık. İstersen bir antrenman dövüşü yaparız.',din?undefined:['Dövüşelim','Sonra'])||din)return}finally{kis.bak=0}
- if(!alive()){toast('Ayakta yaratığın yok.');return}const x=await fight({kind:'egitmen',team:teamFor(c.t,Q.n,Q.lv,Q.tier,R,.7+k*.07),name:Q.ad,type:c.t,soft:1,noRun:1,smart:Q.smart,hava:'acik',gold:30+c.i*10});if(x==='kazan')S.tr[id]=Date.now();else{S.heal=c.i;goHeal()}save()}
+ if(!alive()){toast('Ayakta yaratığın yok.');return}const x=await fight({kind:'egitmen',team:teamFor(c.t,Q.n,Q.lv,Q.tier,R,.7+k*.07),name:Q.ad,type:c.t,soft:1,salon:1,noRun:1,smart:Q.smart,hava:'acik',gold:30+c.i*10});if(x==='kazan')S.tr[id]=Date.now();else{S.heal=c.i;goHeal()}save()}

@@ -197,7 +197,7 @@ function make(l,lv,r=R,sn){const L=LN[l],B=RAR[L.rar].base+(L.kadim?3:0);if(sn==
  c.sk=bestSix(c);c.hp=c.st[0];return derinle(c,r===R?R:rngOf(l*131+lv*17+7))}
 // Tecrübe: hız XPK ile ayarlanır. Takım, sıradaki şampiyonun seviyesine gelince yavaşlar ve birkaç seviye üstünde neredeyse durur;
 // yeni rozet sınırı yükseltir. Geride kalan yaratık güçlü rakipten çok daha fazla kazanıp takıma yetişir
-const XPK=.62,svSinir=()=>S.b>=50?100:sampSv(CITY[S.b]),svFren=lv=>{const u=lv-svSinir();return S.b>=50||u<-1?1:u<0?.7:Math.max(.01,.45*Math.pow(.4,u))};
+const XPK=.62,svSinir=()=>S.b>=50?100:sampSv(CITY[S.b]),svFren=lv=>{const u=lv-svSinir();return S.b>=50||u<-1?1:u<0?.6:u<1?.25:0};
 const xpNeed=l=>15+l*12, xpGain=(e,lv,tr)=>{const f=e.lv-lv;return XPK*(8+e.lv*4)*(tr===true?1.4:tr||1)*(1+LN[e.l].rar*.12)*(f>=0?Math.min(2.4,1+f*.12):Math.max(.04,Math.pow(.8,-f)))};
 function addXp(c,x){const ev=[];if(c.lv>=100)return ev;c.xp+=x;
  while(c.lv<100&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;const g=growOne(c);if(c.hp>0)c.hp+=g.g[0];const n=newSkills(c);ev.push({lv:c.lv,g:g.g,sg:g.sg,n})}
@@ -220,11 +220,13 @@ const CS=150,CITY=[];{const r=rngOf(77);for(let i=0;i<50;i++){const row=Math.flo
 const trSize=()=>6;
 // Rakipler ilk bölgelerde olduğu gibi kalır, seviye ilerledikçe sınıfları yükselir ve güç nişanı takarlar.
 // zr: 0-1+ arası sertlik (yol eğitmeni ve kule .55, arena savaşçısı .7-.9, lig .7, şampiyon 1)
-const ZK={bas:12,sn:3.3,son:.7,gt:1.1,sev:2.4},zorSv=lv=>Math.pow(clamp((lv-ZK.bas)/80,0,1),.45);
+const ZK={bas:12,sn:2.9,son:.6,gt:1.1,sev:2.4},zorSv=lv=>Math.pow(clamp((lv-ZK.bas)/80,0,1),.45);
 const sampSv=c=>Math.min(100,c.lv+Math.round(zorSv(c.lv)*ZK.sev));
 // şampiyon kadrosu: 6 yaratık, ilerledikçe daha nadir ve arka sıradakiler de şampiyonun seviyesine yakın
 const sampTakim=(c,r)=>teamFor(c.t,trSize(c.i),c.lv,Math.min(.66,.12+c.i/50*.45+zorSv(c.lv)*.2),r,1);
-function guclen(o,g,r){o.forEach((c,k)=>{const n=Math.min(5,Math.floor(g*(ZK.sn+(k===o.length-1?ZK.son:0))+r()*.99*Math.min(1,g*4))),t=r();sinifYuk(c,n);if(!c.gt&&t<g*ZK.gt)c.gt='g_'+LN[c.l].t});return o}
+function guclen(o,g,r){o.forEach((c,k)=>{const n=Math.min(5,Math.floor(g*(ZK.sn+(k===o.length-1?ZK.son:0))+r()*.99*Math.min(1,g*4))),t=r();sinifYuk(c,n);if(!c.gt&&t<g*ZK.gt)c.gt='g_'+LN[c.l].t;
+ // yeniden ayağa kaldıran Ruh feneri takımda yalnızca en güçlüde olur
+ if(c.gt==='g_hayalet'&&k<o.length-1)delete c.gt});return o}
 function teamFor(t,n,lv,tier,r,zr=.55){const o=[],g=zorSv(lv)*zr;for(let k=0;k<n;k++){const last=k===n-1;let rar=clamp(Math.floor(tier*2.2+r()*1.1+(last?.5:0)-.35),0,last&&tier>.75?3:2);const ty=r()<.8||last?t:pick(TK,r);o.push(make(lineOfRar(ty,rar,r),clamp(lv-(last?0:Math.round(ri(1,2,r)*(1-g)))+Math.round(g*ZK.sev),2,100),r))}return guclen(o,g,r)}
 
 // ---------- Bilmeceler ----------
