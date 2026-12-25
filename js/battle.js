@@ -189,11 +189,19 @@ async function catchPhase(e,o){o.capMul=(o.capMul||1)*bereket('yak',1.4)*(S.team
   if(ok){fx.burst(m.position,60,{c:['#ffd34d','#fff',IT[i].c],s:.12,l:1.2},4,3);fx.ring(new V3(m.position.x,.1,m.position.z),'#ffd34d',2.4,.8);snd(784,.12,'triangle',.1);setTimeout(()=>snd(1046,.4,'triangle',.1),130);await say(`${spName(e)} yakalandı!`,1.4);bsc.remove(m);e.hp=Math.max(1,Math.round(e.st[0]*.5));return e}
   bsc.remove(m);fx.burst(m.position,30,{c:[IT[i].c,'#fff'],s:.14,g:8},4,2);gg.shr=1;gg.pop=0;gg.act=null;play(gg,'sevin',.5);await say(`${spName(e)} kapsülden çıktı!`,1);
   if(!o.noFlee&&tries>1&&R()<.28){play(gg,'kac',.6);await say(`${spName(e)} toparlanıp kaçtı.`,1.1);return null}play(gg,'bayil',.01)}}
+const evrimle=c=>{let n=0;while(canEvo(c)){c.s++;n++;evoBonus(c);if(c.hp>0)c.hp+=10}return n};
 async function evolve(c){const old=spName(c),k=[...VW.g.values()].map(g=>[g.s,g.k]);k.forEach(q=>VW.rem(...q));$('#pe').innerHTML=$('#pp').innerHTML='';const g=VW.put(c,0,0,false);VW.yer(g,0,1,-.2);VW.focus=c;BU.evo=1;await say(`Bir dakika… ${old} değişiyor!`,1.3);snd(260,2.2,'sine',.1,1040);const P=new V3(0,1,1);
  VW.cek('yuz',c,c,6,1);
  // ışığın içinde eski ve yeni beden art arda belirir, sonra yenisi kükrer
- const t=LN[c.l].t,es=c.s;while(canEvo(c)){c.s++;evoBonus(c);if(c.hp>0)c.hp+=10}const ys=c.s;let gg=g;for(let i=0;i<38;i++){for(let q=0;q<4;q++){const a=i*.5+q*1.57;fx.emit({x:Math.cos(a)*2.2,y:R()*2.4,z:1+Math.sin(a)*2.2,home:P,c:pick(['#fff','#ffe9a8',T[t].c]),s:.1,l:.7})}if(i>13&&i%4===2){const x=i%8===6;c.s=x?ys:es;gg=VW.put(c,0,0,false);VW.yer(gg,0,1,-.2);snd(380+i*22,.12,'triangle',.07,760+i*30)}if(i%9===4)fx.ring(new V3(0,.1,1),i%2?'#fff':T[t].c,2.4,.6);gg.shr=1+Math.sin(i*(.5+i*.04))*.08;gg.hit=.12;await sleep(.05)}
+ const t=LN[c.l].t,es=c.s;evrimle(c);const ys=c.s;let gg=g;for(let i=0;i<38;i++){for(let q=0;q<4;q++){const a=i*.5+q*1.57;fx.emit({x:Math.cos(a)*2.2,y:R()*2.4,z:1+Math.sin(a)*2.2,home:P,c:pick(['#fff','#ffe9a8',T[t].c]),s:.1,l:.7})}if(i>13&&i%4===2){const x=i%8===6;c.s=x?ys:es;gg=VW.put(c,0,0,false);VW.yer(gg,0,1,-.2);snd(380+i*22,.12,'triangle',.07,760+i*30)}if(i%9===4)fx.ring(new V3(0,.1,1),i%2?'#fff':T[t].c,2.4,.6);gg.shr=1+Math.sin(i*(.5+i*.04))*.08;gg.hit=.12;await sleep(.05)}
  c.s=ys;flash('#fff',1);const n=VW.put(c,0,0,false);VW.yer(n,0,1,-.2);VW.cek('yuz',c,c,3.2);play(n,'kukre',1.5);fx.sh=.35;seen(c,true);fx.burst(P,60,{c:['#ffd34d','#fff',T[t].c],s:.11,l:1.2},6,3);fx.ring(new V3(0,.1,1),'#ffd34d',4,.8);await say(`${old} evrim geçirdi: ${spName(c)}!`,2.3);VW.focus=null}
+
+// dövüş dışında seviyesi yeten yaratıklar (sefer, yeni yakalanan, seviye eşyası, eski kayıt) kendiliğinden evrim geçirir
+async function evrimSahne(L){closeAll();$('#toasts').innerHTML='';mode='savas';document.body.classList.add('savas');document.body.classList.remove('iki');BU={};B=null;setStage(LN[L[0].l].t,'vahsi');VW=new View(1);$('#bp').innerHTML=$('#pe').innerHTML=$('#pp').innerHTML='';flash('#fff',1);
+ try{for(const c of L)if(canEvo(c))await evolve(c)}finally{if(VW)VW.clear();VW=null;mode='dunya';document.body.classList.remove('savas');flash('#fff',.8);save(true);hud()}}
+let evBek=0;function evrimBak(dt){if(mode!=='dunya'||SH||DQ||BSY||UCK||YRS||film.on||window.KULEDE||window.MAGD||$('#dlg').className||$('#alt').className||!S.team.length){evBek=0;return}if((evBek+=dt)<.8)return;evBek=0;
+ const T=S.team.filter(c=>canEvo(c)&&!c.kir);if(T.length)return void busy(()=>evrimSahne(T));
+ const sf=c=>S.sef.some(s=>s.u.includes(c.u)),P=S.pc.filter(c=>canEvo(c)&&!sf(c));if(P.length){const a=P.map(c=>{const o=spName(c);evrimle(c);seen(c,true);return`<b>${o}</b> evrim geçirdi: ${turAd(c)}`});toast('Bilgisayarda '+(a.length>3?`${a.length} yaratığın evrim geçirdi!`:a.join('<br>')),5000);save()}}
 
 // alfa dönüşümü: kendi sahnesinde
 async function alfaSahne(c){const ad=spName(c),t=LN[c.l].t;closeAll();$('#toasts').innerHTML='';mode='savas';document.body.classList.add('savas');BU={};B=null;setStage(t,'vahsi');VW=new View(1);$('#bp').innerHTML=$('#pe').innerHTML=$('#pp').innerHTML='';flash('#fff',1);const g=VW.put(c,0,0,false);VW.yer(g,0,.6,.15);VW.focus=c;const P=new V3(0,1.1,.6),p=PAL[t];
